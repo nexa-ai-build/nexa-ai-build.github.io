@@ -12,6 +12,24 @@
     clearTimeout(tTimer); tTimer = setTimeout(() => toastEl.classList.remove('on'), 2800);
   };
 
+  // Server and network errors reach the user in Arabic, never as "fetch failed" or "http 500".
+  const arErr = (e, fallback) => {
+    const m = String((e && e.message) || '');
+    if (/fetch failed|failed to fetch|networkerror|network error|econnrefused|enotfound/i.test(m)) return 'مفيش اتصال بالسيرفر. اتأكد من النت وجرّب تاني.';
+    if (/\bhttp 5\d\d/.test(m)) return 'السيرفر وقع وهو بيجيب البيانات. جرّب تاني بعد شوية.';
+    if (/\bhttp 4\d\d/.test(m)) return 'الطلب اترفض. حدّث الصفحة أو سجّل خروج ودخول وجرّب تاني.';
+    if (/timeout|aborted|abort/i.test(m)) return 'الطلب خد وقت طويل. جرّب تاني.';
+    if (/[\u0600-\u06FF]/.test(m)) return m;
+    return fallback || 'حصلت مشكلة مش متوقعة. جرّب تاني.';
+  };
+  // A visible loading state, so a slow fetch never looks like an empty screen.
+  const loadingBox = (host, label) => {
+    if (!host || host.dataset.loaded === '1') return;
+    host.innerHTML = '<div class="empty loading" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><b>' + esc(label || 'بجيب البيانات…') + '</b><span>ثانية واحدة.</span></div>';
+  };
+  // The static preview bundle has no server behind it, so it says that plainly instead of
+  // showing a connection error the visitor can do nothing about.
+  const PREVIEW = !!document.querySelector('meta[name="nexa-preview"]');
   const errBox = (host, msg, retry) => {
     host.innerHTML = '';
     const box = document.createElement('div');
@@ -98,6 +116,7 @@
 
   const loadUsage = async () => {
     const host = $('[data-usage-table]');
+    loadingBox(host);
     const tag = $('[data-usage-tag]');
     try {
       const r = await fetch('/api/usage', { headers: { accept: 'application/json' } });
@@ -125,6 +144,7 @@
   let adminQuery = '';
   const loadAdmin = async () => {
     const host = $('[data-admin-stats]');
+    loadingBox(host);
     try {
       const r = await fetch('/api/admin/stats' + (adminQuery ? '?q=' + encodeURIComponent(adminQuery) : ''), { headers: { accept: 'application/json' } });
       if (!r.ok) throw new Error('http ' + r.status);
@@ -170,7 +190,7 @@
             if (!r4.ok) throw new Error(o4.error || 'فشل');
             toast(b.dataset.on === '1' ? 'اتوقف الحساب' : 'اتفعّل الحساب');
             loadAdmin(); loadAudit();
-          } catch (e) { toast(e.message); b.disabled = false; }
+          } catch (e) { toast(arErr(e)); b.disabled = false; }
         }));
         uh.querySelectorAll('[data-plan-user]').forEach((sel) => sel.addEventListener('change', async () => {
           sel.disabled = true;
@@ -180,7 +200,7 @@
             if (!r3.ok) throw new Error(out3.error || 'فشل');
             toast('تم تغيير الخطة');
             loadAdmin(); loadAudit();
-          } catch (e) { toast(e.message); sel.disabled = false; loadAdmin(); }
+          } catch (e) { toast(arErr(e)); sel.disabled = false; loadAdmin(); }
         }));
         uh.querySelectorAll('[data-role-user]').forEach((sel) => sel.addEventListener('change', async () => {
           sel.disabled = true;
@@ -192,7 +212,7 @@
             loadAdmin();
             loadAudit();
           } catch (e) {
-            toast(e.message);
+            toast(arErr(e));
             sel.disabled = false;
             loadAdmin();
           }
@@ -207,6 +227,7 @@
 
   const loadBackups = async () => {
     const host = $('[data-backup]');
+    loadingBox(host);
     if (!host) return;
     try {
       const r = await fetch('/api/admin/backups', { headers: { accept: 'application/json' } });
@@ -239,7 +260,7 @@
       if (msg) msg.innerHTML = `<span class="tag ok">تمت</span> ${esc(d.file)} · ${fmtBytes(d.bytes)}`;
       await loadBackups();
     } catch (e) {
-      if (msg) msg.innerHTML = `<span class="tag off">فشلت</span> ${esc(e.message)}`;
+      if (msg) msg.innerHTML = `<span class="tag off">فشلت</span> ${esc(arErr(e))}`;
     } finally {
       backupNow.disabled = false;
     }
@@ -254,6 +275,7 @@
 
   const loadIntegrations = async () => {
     const host = $('[data-integrations]');
+    loadingBox(host);
     if (!host) return;
     try {
       const r = await fetch('/api/integrations', { headers: { accept: 'application/json' } });
@@ -279,7 +301,7 @@
           const r2 = await fetch('/api/integrations/' + key + '/test', { method: 'POST' });
           const out = await r2.json();
           if (msg) msg.innerHTML = out.ok ? `<span class="tag ok">شغال</span> ${esc(out.detail || '')}` : `<span class="tag off">مش شغال</span> ${esc(out.error || '')}`;
-        } catch (e) { if (msg) msg.textContent = e.message; }
+        } catch (e) { if (msg) msg.textContent = arErr(e); }
         finally { b.disabled = false; }
       }));
     } catch (e) { errBox(host, 'مقدرتش أجيب حالة التكاملات.', loadIntegrations); }
@@ -287,6 +309,7 @@
 
   const loadMetrics = async () => {
     const host = $('[data-metrics]');
+    loadingBox(host);
     if (!host) return;
     try {
       const r = await fetch('/api/admin/metrics', { headers: { accept: 'application/json' } });
@@ -303,6 +326,7 @@
 
   const loadAudit = async () => {
     const host = $('[data-admin-audit]');
+    loadingBox(host);
     if (!host) return;
     try {
       const r = await fetch('/api/admin/audit?limit=30', { headers: { accept: 'application/json' } });
@@ -320,6 +344,38 @@
   };
 
   // ---------- Code ----------
+  const researchRun = $('[id="research-run"]');
+  if (researchRun) {
+    const q = $('[id="research-q"]'), msg = $('[id="research-msg"]');
+    const panel = $('[id="research-out-panel"]'), out = $('[data-research-out]'), srcBox = $('[data-research-src]');
+    const run = async () => {
+      const text = (q.value || '').trim();
+      if (text.length < 2) { msg.textContent = 'اكتب الموضوع الأول.'; return; }
+      researchRun.disabled = true; msg.textContent = 'بيدوّر ويقرا المصادر…';
+      panel.hidden = true;
+      try {
+        const r = await fetch('/api/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: text }) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'حصلت مشكلة');
+        const fmt = (t) => esc(t || '')
+          .replace(/```([\s\S]*?)```/g, (m, code) => '<pre>' + code + '</pre>')
+          .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+          .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/\n/g, '<br>');
+        out.innerHTML = fmt(d.answer);
+        srcBox.innerHTML = (d.sources || []).map((s, i) =>
+          '<div class="li"><span class="nm">[' + (i + 1) + '] ' + esc(s.title) + '</span><span class="sp"></span>' +
+          '<a class="btn ghost" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">افتح المصدر</a></div>').join('');
+        panel.hidden = false;
+        msg.textContent = 'المصادر: ' + (d.sources || []).length + ' · الحصة: ' + (d.quota ? d.quota.used + '/' + d.quota.limit : '');
+      } catch (e) {
+        msg.textContent = arErr(e);
+      } finally { researchRun.disabled = false; }
+    };
+    researchRun.addEventListener('click', run);
+    if (q) q.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
+  }
+
   const codeRun = $('[id="code-run"]');
   if (codeRun) {
     let mode = 'create';
@@ -356,7 +412,7 @@
         if (msg) msg.textContent = '';
         if (d.quota) $$('[data-quota] b').forEach((b) => { b.textContent = String(Math.max(0, d.quota.limit - d.quota.used)); });
         panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      } catch (e) { if (msg) msg.textContent = e.message; }
+      } catch (e) { if (msg) msg.textContent = arErr(e); }
       finally { codeRun.disabled = false; }
     });
 
@@ -385,7 +441,7 @@
         const r = await fetch('/api/library', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'note', title: 'كود ' + ($('#code-lang') || {}).value + ' — ' + new Date().toLocaleDateString('ar-EG'), body: lastAnswer }) });
         if (!r.ok) throw new Error('فشل الحفظ');
         if (msg) msg.textContent = 'اتحفظ في المكتبة';
-      } catch (e) { if (msg) msg.textContent = e.message; }
+      } catch (e) { if (msg) msg.textContent = arErr(e); }
       finally { codeSave.disabled = false; }
     });
   }
@@ -393,6 +449,7 @@
   // ---------- Documents ----------
   const loadDocs = async () => {
     const host = $('[data-docs-list]');
+    loadingBox(host);
     const tag = $('[data-docs-tag]');
     if (!host) return;
     try {
@@ -430,7 +487,7 @@
       if (msg) msg.textContent = '';
     } catch (e) {
       $('[data-doc-title]').textContent = 'مقدرتش أقرأ الملف';
-      if (msg) msg.textContent = e.message;
+      if (msg) msg.textContent = arErr(e);
     }
   };
 
@@ -448,7 +505,7 @@
       const html = esc(d.answer).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/^[-*]\s+/gm, '• ');
       out.innerHTML = '<h2>جواب الموديل</h2><p style="white-space:pre-wrap;line-height:1.9">' + html + '</p>';
       if (d.quota) $$('[data-quota] b').forEach((b) => { b.textContent = String(Math.max(0, d.quota.limit - d.quota.used)); });
-    } catch (e) { if (msg) msg.textContent = e.message; }
+    } catch (e) { if (msg) msg.textContent = arErr(e); }
     finally { docSum.disabled = false; }
   });
 
@@ -523,6 +580,7 @@
 
   const loadAgentList = async () => {
     const host = $('[data-agent-list]');
+    loadingBox(host);
     if (!host) return;
     try {
       const r = await fetch('/api/agent', { headers: { accept: 'application/json' } });
@@ -564,7 +622,7 @@
         $('#agent-result').hidden = true;
         showTask({ steps: d.steps, status: d.status }, false);
         loadAgentList();
-      } catch (e) { if (msg) msg.textContent = e.message; }
+      } catch (e) { if (msg) msg.textContent = arErr(e); }
       finally { planBtn.disabled = false; }
     });
 
@@ -581,7 +639,7 @@
         if (msg) msg.textContent = '';
         showTask(t, true);
         loadAgentList();
-      } catch (e) { if (msg) msg.textContent = e.message; }
+      } catch (e) { if (msg) msg.textContent = arErr(e); }
       finally { approve.disabled = false; }
     });
 
@@ -595,7 +653,7 @@
         $('#agent-plan-panel').hidden = true;
         $('#agent-msg').textContent = 'اتلغت المهمة قبل التنفيذ.';
         loadAgentList();
-      } catch (e) { $('#agent-run-msg').textContent = e.message; }
+      } catch (e) { $('#agent-run-msg').textContent = arErr(e); }
     });
 
     loadAgentList();
@@ -646,7 +704,7 @@
           if (!r2.ok) throw new Error(out.error || 'فشل');
           toast('اتغيّر الموديل');
           loadModels();
-        } catch (e) { toast(e.message); b.disabled = false; }
+        } catch (e) { toast(arErr(e)); b.disabled = false; }
       }));
       window.__ACTIVE_MODEL = d.active;
     } catch (e) {
@@ -695,7 +753,7 @@
       if (!r.ok) throw new Error(d.error || 'فشل');
       if (msg) msg.innerHTML = d.ok ? `<span class="tag ok">متصل</span> الرد: ${esc(d.reply || '')}` : `<span class="tag off">فشل</span> ${esc(d.error || '')}`;
       loadModels();
-    } catch (e) { if (msg) msg.textContent = e.message; }
+    } catch (e) { if (msg) msg.textContent = arErr(e); }
     finally { modelTest.disabled = false; }
   });
 
@@ -714,6 +772,12 @@
       if ($('[data-account-kv]')) loadAccount(me);
     })
     .catch(() => {
+      if (PREVIEW) {
+        banner('دي نسخة معاينة للتصميم بس. المحادثة والبحث ورفع الملفات شغالين على الرابط الحي.');
+        $$('[data-name]').forEach((n) => { n.textContent = 'زائر'; });
+        $$('[data-email]').forEach((n) => { n.textContent = 'نسخة معاينة'; });
+        return;
+      }
       banner('مش قادر أتأكد من حسابك دلوقتي — السيرفر مش مستجيب. البيانات تحت ممكن تكون قديمة.', loadMe);
       const kv = $('[data-account-kv]');
       if (kv) errBox(kv, 'مقدرتش أجيب بيانات حسابك من السيرفر.', loadMe);
@@ -739,6 +803,7 @@
 
   const loadFiles = async () => {
     const host = $('[data-files-list]');
+    loadingBox(host);
     const tag = $('[data-files-tag]');
     try {
       const r = await fetch('/api/files', { headers: { accept: 'application/json' } });
@@ -803,7 +868,7 @@
       const nm2 = $('#f-name'); if (nm2) nm2.textContent = 'مفيش ملف مختار';
       loadFiles();
     } catch (e) {
-      if (msg) msg.innerHTML = '<div class="errbox">' + e.message + '</div>';
+      if (msg) msg.innerHTML = '<div class="errbox">' + esc(arErr(e)) + '</div>';
     } finally { upBtn.disabled = false; }
   });
 
@@ -811,6 +876,7 @@
 
   const loadLibrary = async (kind) => {
     const host = $('[data-lib-list]');
+    loadingBox(host);
     const tag = $('[data-lib-tag]');
     try {
       const r = await fetch('/api/library' + (kind ? '?kind=' + encodeURIComponent(kind) : ''), { headers: { accept: 'application/json' } });
@@ -874,7 +940,7 @@
             const o3 = await r3.json().catch(() => ({}));
             box.innerHTML = r3.ok ? '<h2>اتلغت المشاركة</h2><p class="muted">الرابط مبقاش شغال.</p>' : '<p class="muted">' + esc(o3.error || 'فشل') + '</p>';
           });
-        } catch (e) { toast(e.message); }
+        } catch (e) { toast(arErr(e)); }
         finally { b.disabled = false; }
       }));
       host.querySelectorAll('[data-ldel]').forEach((b) => b.addEventListener('click', async () => {
