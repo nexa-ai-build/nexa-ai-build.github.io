@@ -261,7 +261,10 @@
       if(ptsBox) ptsBox.title='رصيد طلبات النهاردة المتبقي. بيترجع '+new Date(me.quota.resetAt).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'});
       if(!me.gemini) toast('الدردشة مش متوصلة: مفتاح Gemini مش موجود على السيرفر');
     })
-    .catch(()=>{ showMeError('مش قادر أتأكد من حسابك دلوقتي — السيرفر مش مستجيب. جرّب تحديث الصفحة.'); });
+    .catch(()=>{
+      if(document.querySelector('meta[name="nexa-preview"]')){ showMeError('دي نسخة معاينة للتصميم بس. المحادثة والبحث ورفع الملفات شغالين على الرابط الحي.'); return; }
+      showMeError('مش قادر أتأكد من حسابك دلوقتي — السيرفر مش مستجيب. جرّب تحديث الصفحة.');
+    });
 })();
 </script>
 
