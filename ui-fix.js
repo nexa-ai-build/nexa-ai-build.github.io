@@ -49,6 +49,10 @@
     "#view-chat .chat-head{height:auto;min-height:56px;padding:8px 10px;align-items:center}" +
     "#view-chat .chat-title{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:auto}" +
     "#view-chat #chat-mode-title,#view-chat #chat-mode-sub{white-space:nowrap}" +
+    "#nx-app .tab.active,#nx-app .tab.active *{color:#EFCF7E !important}" +
+    "#nx-app .tab.active svg,#nx-app .tab.active svg *{stroke:#EFCF7E !important}" +
+    "#nx-app .tab.active{opacity:1 !important}" +
+    "#nx-app .tab:not(.active){opacity:.72}" +
     "#chat-input{width:100%;box-sizing:border-box;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;resize:none;overflow-y:hidden;line-height:1.5}" +
     "@media (max-width:820px){#nx-app[data-nxview=\"chat\"] #view-chat{height:100% !important;min-height:0 !important}#view-chat .thread{overflow-y:auto !important}}";
   var st = document.createElement("style");
@@ -230,6 +234,7 @@
       showHome();
       setTimeout(showHome, 60);
       setTimeout(showHome, 300);
+      setTimeout(showHome, 900);
     }, true);
   }
 
@@ -474,6 +479,7 @@
       showAccount();
       setTimeout(showAccount, 60);
       setTimeout(showAccount, 300);
+      setTimeout(showAccount, 900);
     }, true);
   }
 
