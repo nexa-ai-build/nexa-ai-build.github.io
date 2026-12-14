@@ -1637,6 +1637,9 @@
           if (isTtsBody(b)) {
             var text = bodyText(b);
             var NC = window.NexaCloud;
+            if (window.__nxAudioOk === false) {
+              return Promise.resolve(new Response(JSON.stringify({ error: { message: "audio_device_unavailable" } }), { status: 500, headers: { "Content-Type": "application/json" } }));
+            }
             if (cache.audio && cache.text && String(text).indexOf(cache.text.slice(0, 40)) !== -1) {
               var cached = { candidates: [{ content: { parts: [{ inlineData: { mimeType: "audio/L16;rate=24000", data: cache.audio } }] } }] };
               return Promise.resolve(new Response(JSON.stringify(cached), { status: 200, headers: { "Content-Type": "application/json" } }));
@@ -1683,4 +1686,28 @@
     box.insertBefore(p, form.nextSibling);
   }
   setInterval(add, 1500);
+})();
+
+
+/* ===== NEXA: detect a browser that cannot start WebAudio, so the video records without hanging ===== */
+(function () {
+  "use strict";
+  if (window.__nxAudioProbe) return;
+  window.__nxAudioProbe = 1;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { window.__nxAudioOk = false; return; }
+  var ctx = null;
+  try { ctx = new AC(); } catch (e) { window.__nxAudioOk = false; return; }
+  if (ctx.state === "running") { window.__nxAudioOk = true; return; }
+  var settled = false;
+  var timer = setTimeout(function () { if (!settled) { settled = true; window.__nxAudioOk = false; } }, 3000);
+  ctx.resume().then(function () {
+    if (settled) return;
+    settled = true; clearTimeout(timer);
+    window.__nxAudioOk = (ctx.state === "running");
+  }).catch(function () {
+    if (settled) return;
+    settled = true; clearTimeout(timer);
+    window.__nxAudioOk = false;
+  });
 })();
