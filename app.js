@@ -1345,7 +1345,9 @@
       pending.path = res.path;
     }).catch(function (e) {
       pending = null;
-      toast("مقدرش يرفع الملف: " + String(e && e.message).slice(0, 60));
+      var msg = String(e && e.message || "");
+      if (/invalid_mime_type|upload_400/.test(msg)) toast("النوع ده مش مدعوم، ارفع صورة أو PDF أو ملف نصي.");
+      else toast("مقدرش يرفع الملف: " + msg.slice(0, 60));
     });
   }, true);
 
@@ -1419,12 +1421,19 @@
   function toast(t) { var el = document.getElementById("toast"); if (!el) return; el.textContent = t; el.classList.add("show"); clearTimeout(el.__nxT); el.__nxT = setTimeout(function () { el.classList.remove("show"); }, 3200); }
 
   /* ---------- images via pollinations (free, no key) ---------- */
-  function genImage(prompt) {
-    var url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=1024&height=1024&nologo=true&seed=" + Math.floor(Math.random() * 999999);
+  function genImage(prompt, attempt) {
+    attempt = attempt || 1;
+    var url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=768&height=768&nologo=true";
     return fetch(url).then(function (r) {
       if (!r.ok) throw new Error("image_" + r.status);
       return r.blob();
-    }).then(function (b) { return URL.createObjectURL(b); });
+    }).then(function (b) {
+      if (b.size < 1000) throw new Error("image_small");
+      return URL.createObjectURL(b);
+    }).catch(function (e) {
+      if (attempt >= 4) throw e;
+      return new Promise(function (res) { setTimeout(res, 1600); }).then(function () { return genImage(prompt, attempt + 1); });
+    });
   }
 
   document.addEventListener("submit", function (ev) {
