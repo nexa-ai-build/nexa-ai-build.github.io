@@ -629,69 +629,43 @@
     })();
   }
 
-  var orig = window.fetch;
-  var NATIVE = window.fetch;
-  var busy = false;
-  var mine = function (input, init) {
-    if (busy) return NATIVE.call(window, input, init);
-    var url = typeof input === "string" ? input : (input && input.url) || "";
-    var isStream = url.indexOf("generativelanguage.googleapis.com") !== -1 && url.indexOf(":streamGenerateContent") !== -1;
-    var body = null;
-    if (isStream && init && typeof init.body === "string") {
-      try { body = JSON.parse(init.body); } catch (e) { body = null; }
-      if (body && body.contents) {
-        body.tools = TOOLS;
-        var ADD = "عندك أدوات تنفيذ حقيقية: generate_image (ترسم صورة من وصف نصي) و code_writer (تكتب كود برمجي كامل). لما الطلب يحتاج رسم صورة استدعِ generate_image، ولما يحتاج كود استدعِ code_writer، وما تقولش إنك مش قادر ترسم أو تكتب كود. لو الأداة رجّعت إنها مش متاحة دلوقتي، قول للمستخدم بصراحة إن الحاجة مش متاحة من غير ما تخترع نتيجة.";
-        if (body.systemInstruction && body.systemInstruction.parts) body.systemInstruction.parts = body.systemInstruction.parts.concat([{ text: ADD }]);
-        else body.systemInstruction = { parts: [{ text: ADD }] };
-
-        init = Object.assign({}, init, { body: JSON.stringify(body) });
-      } else { body = null; }
-    }
-    var p;
-    busy = true;
-    try { p = orig.call(window, input, init); } finally { busy = false; }
-    if (!body) return p;
-    return p.then(function (res) {
-      try {
-        if (!res || !res.ok || !res.body || !res.body.tee) return res;
-        var t = res.body.tee();
-        watch(t[1], body);
-        return new Response(t[0], { status: res.status, statusText: res.statusText, headers: res.headers });
-      } catch (e) { return res; }
-    });
-  };
-  try {
-    Object.defineProperty(window, "fetch", {
-      configurable: true,
-      get: function () { return mine; },
-      set: function (f) { if (f && f !== mine && f !== orig) { orig = f; } }
-    });
-  } catch (e) { window.fetch = mine; }
-})();
-
-/* ===== NEXA mobile density (smaller landing + nav, same identity) ===== */
-(function () {
-  "use strict";
-  try {
-    var st = document.createElement("style");
-    st.id = "nx-vp-guard";
-    st.textContent = "html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{max-width:100%;overflow-x:hidden}";
-    document.head.appendChild(st);
-    var vp = document.querySelector('meta[name="viewport"]');
-    if (!vp) {
-      vp = document.createElement("meta");
-      vp.name = "viewport";
-      vp.content = "width=device-width,initial-scale=1,viewport-fit=cover";
-      document.head.insertBefore(vp, document.head.firstChild);
-    } else if (document.head.firstElementChild !== vp) {
-      document.head.insertBefore(vp, document.head.firstElementChild);
-    }
-    var d = document.createElement("style");
-    d.id = "nx-density";
-    d.textContent = "@media (max-width:480px){.hero{max-height:31vh;min-height:0;overflow:hidden}.hero img.mplanet{height:16vh;width:auto;max-width:78%;margin-top:1vh}.hero-in{padding:0 14px 10px}.hero-in .m-hello{margin-bottom:6px}.hero .search{height:42px;margin-top:6px}.hero .chips{margin-top:7px}.sects{gap:10px!important;margin-top:10px!important}.sects article.sect{padding:7px 5px!important;gap:3px!important;border-radius:12px!important;min-height:0!important}.sects article.sect .ti{width:32px!important;height:32px!important;border-radius:9px!important}.sects article.sect .ti svg,.sects article.sect .ti img{width:19px!important;height:19px!important}.sects article.sect b{font-size:13px!important;line-height:1.15!important}.sects article.sect .sub{font-size:11px!important;line-height:1.2!important}.trust{gap:6px!important;margin-top:10px!important}.trust .t{padding:8px 10px!important;border-radius:12px!important;min-height:0!important;gap:4px!important}.trust .t b,.trust .t strong{font-size:13px!important}.trust .t .sub,.trust .t span{font-size:11px!important}.trust .t .ti{width:30px!important;height:30px!important}.mnav{padding-bottom:env(safe-area-inset-bottom,0px)!important}}";
-    document.head.appendChild(d);
-  } catch (e) {}
+  function installFetch() {
+    if (window.__nxFetchWrapped) return;
+    window.__nxFetchWrapped = 1;
+    var prev = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      var isStream = url.indexOf("generativelanguage.googleapis.com") !== -1 && url.indexOf(":streamGenerateContent") !== -1;
+      var body = null;
+      if (isStream && init && typeof init.body === "string") {
+        try { body = JSON.parse(init.body); } catch (e) { body = null; }
+        if (body && body.contents) {
+          body.tools = TOOLS;
+          var ADD = "عندك أدوات تنفيذ حقيقية: generate_image (ترسم صورة من وصف نصي) و code_writer (تكتب كود برمجي كامل). لما الطلب يحتاج رسم صورة استدعِ generate_image، ولما يحتاج كود استدعِ code_writer، وما تقولش إنك مش قادر ترسم أو تكتب كود. لو الأداة رجّعت إنها مش متاحة دلوقتي، قول للمستخدم بصراحة إن الحاجة مش متاحة من غير ما تخترع نتيجة. لما المستخدم يطلب رسم صورة استدعِ generate_image فورًا، ولما يطلب كود استدعِ code_writer فورًا.";
+          if (body.systemInstruction && body.systemInstruction.parts) body.systemInstruction.parts = body.systemInstruction.parts.concat([{ text: ADD }]);
+          else body.systemInstruction = { parts: [{ text: ADD }] };
+          init = Object.assign({}, init, { body: JSON.stringify(body) });
+        } else { body = null; }
+      }
+      var p = prev(input, init);
+      if (!body) return p;
+      return p.then(function (res) {
+        try {
+          if (!res || !res.ok || !res.body || !res.body.tee) return res;
+          var t = res.body.tee();
+          watch(t[1], body);
+          return new Response(t[0], { status: res.status, statusText: res.statusText, headers: res.headers });
+        } catch (e) { return res; }
+      });
+    };
+  }
+  (function waitShim() {
+    if (window.__nexaCloudShim) { installFetch(); return; }
+    var n = 0;
+    var iv = setInterval(function () {
+      if (window.__nexaCloudShim || ++n > 30) { clearInterval(iv); installFetch(); }
+    }, 200);
+  })();
 })();
 
 /* ===== NEXA live system panel (dashboard reads real state, no static claims) ===== */
