@@ -24,7 +24,24 @@
     ".nx-empty{padding:26px 16px;text-align:center;color:#bdb6a6;font:400 14px/1.8 Cairo,sans-serif}" +
     ".nx-empty b{display:block;color:#F8F1E3;font:700 16px/1.6 Cairo,sans-serif;margin-bottom:6px}" +
     ".nx-empty button{margin-top:14px;border:1px solid #EFCF7E;background:transparent;color:#EFCF7E;font:700 14px/1 Cairo,sans-serif;padding:12px 20px;border-radius:12px}" +
-    "#nxc-card{top:auto !important;margin-top:72px !important;max-height:76vh;overflow:auto}" +
+    "#nxc-card{top:auto !important;margin-top:72px !important;max-height:76vh;overflow:auto;padding-top:44px !important}" +
+    "#nxc-card.open{z-index:2147482000}" +
+    "#nxc-close{top:8px !important}" +
+    "body.nxc-open .fab,body.nxc-open .nx-fab,body.nxc-open [class*=fab]{display:none !important}" +
+    "#nx-account{display:none}" +
+    "#nx-app[data-nxview=\"account\"] #nx-account{display:block !important}" +
+    "#nx-app[data-nxview=\"account\"] .view{display:none !important}" +
+    "#nx-account .nxa-wrap{max-width:360px;margin:0 auto;padding:16px 14px 110px;text-align:right}" +
+    "#nx-account .nxa-h{font:700 20px/1.4 Cairo,sans-serif;color:#F8F1E3;margin:6px 0 14px}" +
+    "#nx-account .nxa-card{border:1px solid rgba(239,207,126,.28);background:rgba(255,255,255,.03);border-radius:16px;padding:16px;margin:0 0 12px}" +
+    "#nx-account .nxa-k{font:500 12px/1.6 Cairo,sans-serif;color:#9d968a;margin:0 0 4px}" +
+    "#nx-account .nxa-v{font:700 15px/1.6 Cairo,sans-serif;color:#F8F1E3;margin:0 0 12px;word-break:break-all}" +
+    "#nx-account .nxa-v:last-child{margin-bottom:0}" +
+    "#nx-account .nxa-btn{display:block;width:100%;box-sizing:border-box;text-align:center;border:1px solid #EFCF7E;background:linear-gradient(180deg,#EFCF7E,#c9a44e);color:#1a1408;font:700 14px/1 Cairo,sans-serif;padding:14px 12px;border-radius:14px;margin:0 0 10px;cursor:pointer}" +
+    "#nx-account .nxa-btn.ghost{background:transparent;color:#EFCF7E}" +
+    "body:not(.nxc-signed) #nx-account .nxa-only-in{display:none}" +
+    "body.nxc-signed #nx-account .nxa-only-out{display:none}" +
+    "#chat-input{width:100%;box-sizing:border-box;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;resize:none;overflow-y:hidden;line-height:1.5}" +
     "@media (max-width:820px){#nx-app[data-nxview=\"chat\"] #view-chat{height:100% !important;min-height:0 !important}#view-chat .thread{overflow-y:auto !important}}";
   var st = document.createElement("style");
   st.id = "nx-ui-fix";
@@ -122,8 +139,21 @@
     });
   }
 
+  function hideBadges() {
+    var els = document.querySelectorAll("span, i, small, em, b");
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.children.length) continue;
+      if ((e.textContent || "").trim() !== "شغال") continue;
+      var r = e.getBoundingClientRect();
+      if (r.width > 110) continue;
+      e.style.display = "none";
+    }
+  }
+
   function tick() {
     buildHome();
+    hideBadges();
     paintHome();
     fillEmpty("library-list", "المكتبة فاضية", "أي صورة أو فيديو أو ملف تحفظه هيظهر هنا.", "ابدأ محادثة", "chat");
     fillEmpty("notif-list", "مفيش إشعارات", "هنبلّغك هنا أول ما يحصل حاجة في حسابك.", "ابدأ محادثة", "chat");
@@ -137,15 +167,37 @@
     window.scrollTo(0, 0);
   }
 
+  function showHome() {
+    var a = document.getElementById("nx-app");
+    if (!a) return;
+    a.hidden = false;
+    a.removeAttribute("hidden");
+    a.setAttribute("data-nxview", "home");
+    var h = document.getElementById("view-home");
+    if (h) { h.style.setProperty("display", "block", "important"); h.removeAttribute("hidden"); }
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute("data-tab") === "home";
+      tabs[i].classList.toggle("active", on);
+      if (on) tabs[i].setAttribute("aria-selected", "true"); else tabs[i].removeAttribute("aria-selected");
+    }
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  window.__nxShowHome = showHome;
+
   function bindHomeTab() {
     if (window.__nxHomeTab) return;
     window.__nxHomeTab = 1;
-    document.addEventListener("click", function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest(".tab[data-tab=home]") : null;
+    window.addEventListener("click", function (ev) {
+      var el = ev.target;
+      var t = el && el.closest ? el.closest(".tab[data-tab=home]") : null;
       if (!t) return;
       ev.preventDefault();
+      ev.stopImmediatePropagation();
       ev.stopPropagation();
-      go("home");
+      showHome();
+      setTimeout(showHome, 60);
+      setTimeout(showHome, 300);
     }, true);
   }
 
@@ -212,10 +264,12 @@
   function openCard() {
     var c = cardEl();
     if (c) c.classList.add("open");
+    document.body.classList.add("nxc-open");
   }
   function closeCard() {
     var c = cardEl();
     if (c) c.classList.remove("open");
+    document.body.classList.remove("nxc-open");
   }
   window.__nxOpenLogin = openCard;
 
@@ -270,12 +324,132 @@
     }
   }
 
+  /* ---------- account page ---------- */
+  function buildAccount() {
+    var a = app();
+    if (!a || document.getElementById("nx-account")) return;
+    var v = el("div", "view");
+    v.id = "nx-account";
+    v.innerHTML =
+      '<div class="nxa-wrap">' +
+      '<h2 class="nxa-h">حسابي</h2>' +
+      '<div class="nxa-card nxa-only-in">' +
+      '<p class="nxa-k">الإيميل</p><p class="nxa-v" id="nxa-email">—</p>' +
+      '<p class="nxa-k">الرصيد</p><p class="nxa-v" id="nxa-credits">—</p>' +
+      '<p class="nxa-k">حالة الحساب</p><p class="nxa-v" id="nxa-status">—</p>' +
+      "</div>" +
+      '<div class="nxa-card nxa-only-out">' +
+      '<p class="nxa-v">مش مسجّل دخول. سجّل دخولك عشان تشوف بيانات حسابك ورصيدك.</p>' +
+      "</div>" +
+      '<button type="button" class="nxa-btn" id="nxa-login">تسجيل الدخول</button>' +
+      '<button type="button" class="nxa-btn ghost nxa-only-in" id="nxa-out">خروج من الحساب</button>' +
+      '<button type="button" class="nxa-btn ghost" id="nxa-settings">الإعدادات</button>' +
+      "</div>";
+    a.appendChild(v);
+    var b;
+    b = v.querySelector("#nxa-login");
+    if (b) b.onclick = function () { openCard(); };
+    b = v.querySelector("#nxa-out");
+    if (b) b.onclick = function () {
+      if (window.NexaCloud && window.NexaCloud.signOut) { try { window.NexaCloud.signOut(); } catch (e) {} }
+      paintAccount(); setTimeout(paintAccount, 800);
+    };
+    b = v.querySelector("#nxa-settings");
+    if (b) b.onclick = function () { go("dashboard"); };
+  }
+
+  function paintAccount() {
+    var u = (window.NexaCloud && window.NexaCloud.user) || null;
+    document.body.classList.toggle("nxc-signed", !!u);
+    var e = document.getElementById("nxa-email");
+    if (e) e.textContent = u ? (u.email || "—") : "—";
+    var c = document.getElementById("nxa-credits");
+    if (c) c.textContent = u ? (u.credits != null ? String(u.credits) : "—") : "—";
+    var st = document.getElementById("nxa-status");
+    if (st) st.textContent = u ? "متصل" : "غير متصل";
+  }
+
+  function showAccount() {
+    buildAccount();
+    var a = app();
+    if (!a) return;
+    a.hidden = false;
+    a.removeAttribute("hidden");
+    a.setAttribute("data-nxview", "account");
+    var v = document.getElementById("nx-account");
+    if (v) { v.style.setProperty("display", "block", "important"); v.removeAttribute("hidden"); }
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute("data-tab") === "dashboard";
+      tabs[i].classList.toggle("active", on);
+      if (on) tabs[i].setAttribute("aria-selected", "true"); else tabs[i].removeAttribute("aria-selected");
+    }
+    paintAccount();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  window.__nxShowAccount = showAccount;
+
+  function bindAccountTab() {
+    if (window.__nxAccountTab) return;
+    window.__nxAccountTab = 1;
+    window.addEventListener("click", function (ev) {
+      var el2 = ev.target;
+      var t = el2 && el2.closest ? el2.closest(".tab[data-tab=dashboard]") : null;
+      if (!t) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      ev.stopPropagation();
+      showAccount();
+      setTimeout(showAccount, 60);
+      setTimeout(showAccount, 300);
+    }, true);
+  }
+
+  /* ---------- composer: auto-growing textarea ---------- */
+  function growTa(t) {
+    t.style.height = "auto";
+    var max = Math.round((window.innerHeight || 700) * 0.4);
+    t.style.height = Math.min(t.scrollHeight, max) + "px";
+    t.style.overflowY = t.scrollHeight > max ? "auto" : "hidden";
+  }
+  function wireComposer() {
+    var inp = document.getElementById("chat-input");
+    if (!inp) return;
+    if (inp.tagName === "TEXTAREA") { if (!inp.__nxGrow) { inp.__nxGrow = 1; inp.addEventListener("input", function () { growTa(inp); }); growTa(inp); } return; }
+    if (inp.__nxSwap) return;
+    inp.__nxSwap = 1;
+    var ta = document.createElement("textarea");
+    ta.id = "chat-input";
+    ta.className = inp.className || "";
+    ta.rows = 1;
+    ta.setAttribute("dir", "auto");
+    if (inp.placeholder) ta.placeholder = inp.placeholder;
+    ta.value = inp.value || "";
+    ta.__nxGrow = 1;
+    inp.parentNode.replaceChild(ta, inp);
+    growTa(ta);
+    ta.addEventListener("input", function () { growTa(ta); });
+    ta.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" || ev.shiftKey || ev.isComposing) return;
+      if (!signedIn() && guestBlock()) { ev.preventDefault(); ev.stopPropagation(); return; }
+      ev.preventDefault();
+      var form = document.getElementById("askbar");
+      var send = document.getElementById("chat-send");
+      if (form && form.requestSubmit) { try { form.requestSubmit(); return; } catch (e) {} }
+      if (send) send.click();
+    }, true);
+  }
+
   function boot() {
     buildHome();
     bindHomeTab();
+    bindAccountTab();
+    buildAccount();
+    paintAccount();
     patchAuthFetch();
     wireCard();
     wireGuest();
+    wireComposer();
     tick();
     setInterval(tick, 1200);
   }
@@ -283,6 +457,10 @@
   function lateWire() {
     nTries++;
     bindHomeTab();
+    bindAccountTab();
+    buildAccount();
+    paintAccount();
+    wireComposer();
     patchAuthFetch();
     wireCard();
     wireGuest();
