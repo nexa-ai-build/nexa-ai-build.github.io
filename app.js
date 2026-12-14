@@ -248,18 +248,38 @@
     } catch (e) {}
   }
 
+  function cleanMd(t) {
+    return String(t || "")
+      .replace(/\*\*/g, "").replace(/__/g, "").replace(/[`*_#>]/g, "")
+      .replace(/^\s*[-•]\s*/gm, "• ").replace(/[“”"]/g, "")
+      .replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  function norm(t) { return String(t || "").trim().replace(/\s+/g, " ").toLowerCase(); }
+
   function loadMem() {
     var host = pane.querySelector("#m-list"); if (!host) return;
     host.innerHTML = "بيحمّل…";
     api("/functions/v1/memory", { action: "list" }).then(function (r) {
       var items = r.memories || [];
-      host.innerHTML = (r.summary ? '<div class="src" style="margin-bottom:10px">الملخص: ' + esc(r.summary) + "</div>" : "")
-        + (items.length ? items.map(function (m) {
-          return '<div class="row"><div>' + esc(m.content) + '</div><button data-id="' + esc(m.id) + '" type="button">حذف</button></div>';
+      var groups = {}, order = [];
+      items.forEach(function (m) {
+        var k = norm(m.content);
+        if (!k) return;
+        if (!groups[k]) { groups[k] = { content: m.content, ids: [], created: m.created_at }; order.push(k); }
+        groups[k].ids.push(m.id);
+      });
+      var uniq = order.map(function (k) { return groups[k]; });
+      host.innerHTML = (r.summary ? '<div class="src" style="margin-bottom:10px">الملخص: ' + esc(cleanMd(r.summary)) + "</div>" : "")
+        + (uniq.length ? uniq.map(function (g) {
+          return '<div class="row"><div>' + esc(g.content) + (g.ids.length > 1 ? ' <span style="color:#7c8698;font-size:11px">(' + g.ids.length + ' نسخة)</span>' : "") + '</div><button data-ids="' + esc(g.ids.join(",")) + '" type="button">حذف</button></div>';
         }).join("") : '<div class="src">مفيش ذكريات لسه.</div>');
-      host.querySelectorAll("button[data-id]").forEach(function (b) {
+      host.querySelectorAll("button[data-ids]").forEach(function (b) {
         b.onclick = function () {
-          api("/functions/v1/memory", { action: "delete", id: b.getAttribute("data-id") }).then(loadMem).catch(function (e) { say("فشل الحذف: " + e.message); });
+          var ids = b.getAttribute("data-ids").split(",");
+          b.disabled = true; b.textContent = "بيحذف…";
+          ids.reduce(function (p, id) {
+            return p.then(function () { return api("/functions/v1/memory", { action: "delete", id: id }).catch(function () {}); });
+          }, Promise.resolve()).then(function () { say("اتحذفت " + ids.length + " نسخة."); loadMem(); });
         };
       });
     }).catch(function (e) { host.innerHTML = '<div class="src">' + esc(e.message) + "</div>"; });
