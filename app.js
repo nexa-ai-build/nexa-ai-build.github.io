@@ -1579,3 +1579,62 @@
     else bar.removeAttribute("data-mode");
   }, 900);
 })();
+
+
+/* ===== NEXA video voiceover via the server TTS endpoint (no user key) ===== */
+(function () {
+  "use strict";
+  if (window.__nxTtsShim) return;
+  window.__nxTtsShim = 1;
+
+  function isTtsBody(body) {
+    try {
+      var s = JSON.stringify(body || {});
+      return /"responseModalities"\s*:\s*\[[^\]]*AUDIO/i.test(s) || /"speechConfig"/.test(s);
+    } catch (e) { return false; }
+  }
+  function bodyText(body) {
+    try {
+      var cs = body.contents || [];
+      for (var i = cs.length - 1; i >= 0; i--) {
+        var ps = cs[i].parts || [];
+        for (var j = 0; j < ps.length; j++) { if (ps[j].text) return ps[j].text; }
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  var installing = null;
+  function install() {
+    if (window.fetch && window.fetch.__nxTtsWrap) return;
+    var prev = window.fetch.bind(window);
+    var fn = function (input, init) {
+      try {
+        var url = typeof input === "string" ? input : (input && input.url) || "";
+        if (/:generateContent/.test(url) && init && typeof init.body === "string") {
+          var b = JSON.parse(init.body);
+          if (isTtsBody(b)) {
+            var text = bodyText(b);
+            var NC = window.NexaCloud;
+            if (text && NC && NC.api) {
+              return NC.api("/functions/v1/tools", { method: "POST", body: { action: "tts", text: String(text).slice(0, 900), voice: "Kore" } })
+                .then(function (r) {
+                  var payload = { candidates: [{ content: { parts: [{ inlineData: { mimeType: "audio/L16;rate=24000", data: r.audio } }] } }] };
+                  return new Response(JSON.stringify(payload), { status: 200, headers: { "Content-Type": "application/json" } });
+                })
+                .catch(function (e) {
+                  return new Response(JSON.stringify({ error: { message: String(e && e.message || "tts_failed") } }), { status: 500, headers: { "Content-Type": "application/json" } });
+                });
+            }
+          }
+        }
+      } catch (e) {}
+      return prev(input, init);
+    };
+    fn.__nxTtsWrap = 1;
+    window.fetch = fn;
+  }
+  install();
+  var n = 0;
+  var iv = setInterval(function () { n++; install(); if (n > 40) clearInterval(iv); }, 500);
+})();
