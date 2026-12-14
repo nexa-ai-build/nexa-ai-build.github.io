@@ -973,6 +973,7 @@
               first.parts[0].text = "[وضع " + ACTIVE + "] " + first.parts[0].text;
             }
             b.systemInstruction = { parts: [{ text: sys }] };
+            if (ACTIVE === "البحث") b.tools = [{ google_search: {} }];
             init = Object.assign({}, init, { body: JSON.stringify(b) });
           }
         }
