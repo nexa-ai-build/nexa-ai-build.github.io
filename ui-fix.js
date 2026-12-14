@@ -168,20 +168,22 @@
   function fixOutOfCredits() {
     var v = document.getElementById("view-chat");
     if (!v) return;
-    var leaves = v.querySelectorAll("p, div, span");
-    for (var i = 0; i < leaves.length; i++) {
-      var e = leaves[i];
-      if (e.children.length) continue;
+    var all = v.querySelectorAll("div, p, span");
+    var target = null;
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i];
       var t = (e.textContent || "").trim();
       if (t.indexOf("الرصيد خلص") === -1) continue;
-      var host = e.parentNode;
-      if (!host || host.querySelector(".nx-plans-btn")) continue;
-      var b = el("button", "nx-plans-btn", "شوف الباقات");
-      b.type = "button";
-      b.style.cssText = "display:block;margin:10px auto 0;border:1px solid #EFCF7E;background:transparent;color:#EFCF7E;font:700 13px/1 Cairo,sans-serif;padding:11px 18px;border-radius:12px;cursor:pointer";
-      b.onclick = function () { showAccount(); };
-      host.appendChild(b);
+      if (t.length > 200) continue;
+      if (e.querySelector(".nx-plans-btn")) continue;
+      target = e;
     }
+    if (!target) return;
+    var b = el("button", "nx-plans-btn", "شوف الباقات");
+    b.type = "button";
+    b.style.cssText = "display:block;margin:10px auto 0;border:1px solid #EFCF7E;background:transparent;color:#EFCF7E;font:700 13px/1 Cairo,sans-serif;padding:11px 18px;border-radius:12px;cursor:pointer";
+    b.onclick = function (ev) { ev.stopPropagation(); showAccount(); };
+    target.appendChild(b);
   }
 
   function fixChatCopy() {
@@ -568,10 +570,13 @@
 
   /* ---------- composer: auto-growing textarea ---------- */
   function growTa(t) {
+    var prev = t.style.height;
     t.style.height = "auto";
     var max = Math.round((window.innerHeight || 700) * 0.4);
-    t.style.height = Math.min(t.scrollHeight, max) + "px";
-    t.style.overflowY = t.scrollHeight > max ? "auto" : "hidden";
+    var h = Math.max(44, Math.min(t.scrollHeight || 0, max));
+    t.style.height = h + "px";
+    t.style.overflowY = (t.scrollHeight || 0) > max ? "auto" : "hidden";
+    if (prev === t.style.height) return;
   }
   function wireComposer() {
     var inp = document.getElementById("chat-input");
