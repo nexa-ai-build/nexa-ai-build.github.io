@@ -987,7 +987,7 @@
       ["الرصيد بيتحسب إزاي؟", "كل رسالة بتخصم كريديت واحد، والخصم بيحصل على السيرفر. لما يخلص بتظهرلك رسالة واضحة وزرار شحن."],
       ["بياناتي محفوظة فين؟", "على سيرفر سحابي، عشان تلاقي محادثاتك من أي جهاز. مفتاح الموديل على السيرفر ومش في المتصفح."],
       ["ليه توليد الصور مش شغال؟", "موديلات الصور مش متاحة على الخطة الحالية. هتظهرلك رسالة واضحة بدل ما تفشل في صمت."],
-      ["إزاي أحذف حسابي؟", "ابعت طلب من «حسابي» أو راسلنا من المحادثة واكتب «حذف الحساب» من نفس إيميل حسابك."]
+      ["إزاي أحذف حسابي؟", "من صفحة حسابي فيه زر طلب حذف الحساب. بننفذ الطلب وبنمسح بياناتك."]
     ];
     d.innerHTML = '<div style="max-width:520px;width:100%;background:#0b0b0b;border:1px solid rgba(239,207,126,.35);border-radius:16px;padding:18px;font:14px/1.7 Cairo,sans-serif;color:#eee">' +
       '<div style="display:flex;align-items:center;margin-bottom:10px"><b style="color:#EFCF7E;font-size:17px">المساعدة</b>' +
@@ -1018,7 +1018,7 @@
       }
     });
   }
-  setInterval(fixCounts, 2500);
+  setInterval(fixCounts, 700);
 
   /* ---- images: honest message when generation never returns ---- */
   var imgWatch = null;
