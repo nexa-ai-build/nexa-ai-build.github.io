@@ -638,6 +638,9 @@
       try { body = JSON.parse(init.body); } catch (e) { body = null; }
       if (body && body.contents) {
         body.tools = TOOLS;
+        var ADD = "عندك أدوات تنفيذ حقيقية: generate_image (ترسم صورة من وصف نصي) و code_writer (تكتب كود برمجي كامل). لما الطلب يحتاج رسم صورة استدعِ generate_image، ولما يحتاج كود استدعِ code_writer، وما تقولش إنك مش قادر ترسم أو تكتب كود. لو الأداة رجّعت إنها مش متاحة دلوقتي، قول للمستخدم بصراحة إن الحاجة مش متاحة من غير ما تخترع نتيجة.";
+        if (body.systemInstruction && body.systemInstruction.parts) body.systemInstruction.parts = body.systemInstruction.parts.concat([{ text: ADD }]);
+        else body.systemInstruction = { parts: [{ text: ADD }] };
         init = Object.assign({}, init, { body: JSON.stringify(body) });
       } else { body = null; }
     }
