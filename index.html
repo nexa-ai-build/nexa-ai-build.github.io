@@ -520,7 +520,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 <script src="bridge.js?v=13"></script>
 <script src="nexa-cloud.js?v=13" defer></script>
 <script>try{if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});}if(window.caches&&caches.keys){caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})});}}catch(e){}</script><script>
@@ -558,32 +558,41 @@
   function go(name){
     if(name==='home'){closeApp();apply('home');try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}return;}
     openApp();
-    [60,240,560,1000].forEach(function(d){setTimeout(function(){apply(name);},d);});
+    var n=0;
+    (function pump(){
+      if(!isOpen())return;
+      apply(name);
+      n++;
+      if(n<14)setTimeout(pump,200);
+    })();
+  }
+  function bindMnav(){
+    var nav=$('.mnav');
+    if(!nav||nav.__nxBound)return;
+    nav.__nxBound=true;
+    nav.addEventListener('click',function(ev){
+      var a=ev.target&&ev.target.closest?ev.target.closest('a[data-m]'):null;
+      if(!a)return;
+      ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
+      go(MAP[a.getAttribute('data-m')]||'chat');
+    },true);
   }
   document.addEventListener('click',function(ev){
-    var a=ev.target&&ev.target.closest?ev.target.closest('.mnav a[data-m]'):null;
-    if(a){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();go(MAP[a.getAttribute('data-m')]||'chat');return;}
     var t=ev.target&&ev.target.closest?ev.target.closest('#nx-app .tab[data-tab]'):null;
     if(t){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();go(t.getAttribute('data-tab'));return;}
     var chip=ev.target&&ev.target.closest?ev.target.closest('.chips .chip'):null;
     if(chip){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
-      openApp();apply('chat');
+      openApp();go('chat');
       var txt=(chip.textContent||'').trim();
-      setTimeout(function(){var i=document.getElementById('chat-input');if(i){i.value=txt;i.focus();}},260);
+      setTimeout(function(){var i=document.getElementById('chat-input');if(i){i.value=txt;i.focus();}},300);
       return;
     }
     var card=ev.target&&ev.target.closest?ev.target.closest('[data-nx]'):null;
-    if(card){var target=NXMAP[card.getAttribute('data-nx')];if(target){setTimeout(function(){openApp();apply(target);},140);}}
+    if(card){var target=NXMAP[card.getAttribute('data-nx')];if(target){setTimeout(function(){openApp();go(target);},140);}}
   },true);
-  function guard(){
-    var h=document.querySelector('#nx-app .views');if(!h||!window.MutationObserver)return;
-    new MutationObserver(function(){
-      if(!desired||desired==='home')return;
-      if(!isOpen())return;
-      if(!document.querySelector('#nx-app .view.is-active'))apply(desired);
-    }).observe(h,{attributes:true,subtree:true,attributeFilter:['class']});
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',guard);else setTimeout(guard,400);
+  function boot(){bindMnav();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  setTimeout(bindMnav,1200);
   window.NXNav=go;
 })();
 </script>
