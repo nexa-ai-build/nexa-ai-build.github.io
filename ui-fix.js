@@ -271,7 +271,7 @@
 
   function markAppOpen() {
     var a = app();
-    var open = !!(a && !a.hidden && a.getAttribute("data-nxview"));
+    var open = !!(a && !a.hidden);
     document.body.classList.toggle("nx-app-open", open);
     setLandingHidden(open);
   }
@@ -737,7 +737,12 @@
     var v = m[1];
     if (v === "account") { showAccount(); return; }
     if (v === "tools") { showTools(); return; }
-    if (v === "home") { showLanding(); return; }
+    if (v === "home") {
+      showLanding();
+      var reassert = [400, 1000, 1800, 2600];
+      for (var ri = 0; ri < reassert.length; ri++) setTimeout(showLanding, reassert[ri]);
+      return;
+    }
     var ok = { home: 1, library: 1, notifications: 1, dashboard: 1, chat: 1, agent: 1, studio: 1, video: 1, tools: 1 };
     if (!ok[v]) return;
     var a = app();
