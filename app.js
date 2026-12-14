@@ -777,7 +777,17 @@
       var d = document.createElement("div");
       d.className = "msg " + (m.role === "assistant" ? "bot" : "user");
       d.setAttribute("data-nx-restored", "1");
-      d.textContent = txt;
+      var att = window.__nxAttFor ? window.__nxAttFor(txt) : null;
+      if (att) {
+        var chip = document.createElement("div");
+        chip.className = "att";
+        chip.innerHTML = '<svg class="ic"><use href="#i-' + (att.kind === "image" ? "image" : att.kind === "video" ? "video" : "pdf") + '"/></svg>';
+        chip.appendChild(document.createTextNode(att.name));
+        d.appendChild(chip);
+      }
+      var tx = document.createElement("div");
+      tx.textContent = txt;
+      d.appendChild(tx);
       t.appendChild(d);
     });
     painted++;
@@ -1186,4 +1196,52 @@
     loadMine();
   }
   setInterval(addSection, 2000);
+})();
+
+
+/* ===== NEXA attachment memory: keep attachment chips across reloads ===== */
+(function () {
+  "use strict";
+  if (window.__nxAttMem) return;
+  window.__nxAttMem = 1;
+  var KEY = "nexa.attmap";
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+  function save(list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(-40))); } catch (e) {} }
+
+  window.__nxAttFor = function (txt) {
+    var t = String(txt || "").trim().slice(0, 80);
+    if (!t) return null;
+    var list = load();
+    for (var i = list.length - 1; i >= 0; i--) { if (list[i].t === t) return list[i]; }
+    return null;
+  };
+
+  function scan() {
+    var th = document.getElementById("thread");
+    if (!th) return;
+    var msgs = th.querySelectorAll(".msg.user");
+    Array.prototype.forEach.call(msgs, function (m) {
+      var chip = m.querySelector(".att");
+      if (!chip) return;
+      if (m.getAttribute("data-nx-attseen")) return;
+      m.setAttribute("data-nx-attseen", "1");
+      var name = (chip.textContent || "").trim();
+      var use = chip.querySelector("use");
+      var href = use ? (use.getAttribute("href") || "") : "";
+      var kind = /image/.test(href) ? "image" : (/video/.test(href) ? "video" : "pdf");
+      var clone = m.cloneNode(true);
+      var c2 = clone.querySelector(".att"); if (c2) c2.remove();
+      var txt = (clone.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
+      if (!name || !txt) return;
+      var list = load();
+      list.push({ t: txt, name: name, kind: kind, ts: Date.now() });
+      save(list);
+    });
+  }
+  setInterval(scan, 1200);
+  var obs = new MutationObserver(scan);
+  var iv = setInterval(function () {
+    var th = document.getElementById("thread");
+    if (th) { obs.observe(th, { childList: true, subtree: true }); clearInterval(iv); }
+  }, 800);
 })();
