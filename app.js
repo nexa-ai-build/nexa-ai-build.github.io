@@ -311,3 +311,15 @@
   setTimeout(addNav, 800);
   setInterval(addNav, 3000);
 })();
+
+/* ===== mobile width guard (no design file touched) ===== */
+(function () {
+  try {
+    var m = document.querySelector('meta[name="viewport"]');
+    if (m && m.content.indexOf('viewport-fit') === -1) m.content = 'width=device-width,initial-scale=1,viewport-fit=cover';
+    var st = document.createElement('style');
+    st.id = 'nx-width-guard';
+    st.textContent = 'html,body{max-width:100%;overflow-x:hidden}';
+    document.head.appendChild(st);
+  } catch (e) {}
+})();
