@@ -773,3 +773,49 @@
     if (++n > 400) clearInterval(iv);
   }, 900);
 })();
+
+/* ===== NEXA restore last conversation into the chat after reload ===== */
+(function () {
+  "use strict";
+  if (window.__nxRestore) return;
+  window.__nxRestore = 1;
+  var done = false;
+  function clean(t) { return String(t || "").replace(/\s*\(تنبيه من النظام:[^)]*\)/g, "").trim(); }
+  function render(ms) {
+    var t = document.getElementById("thread");
+    if (!t || !ms || !ms.length) return;
+    if (t.querySelector(".msg")) return;
+    var e = t.querySelector(".empty-thread");
+    if (e) e.remove();
+    ms.forEach(function (m) {
+      var txt = clean(m.content);
+      if (!txt) return;
+      var d = document.createElement("div");
+      d.className = "msg " + (m.role === "assistant" ? "bot" : "user");
+      d.setAttribute("data-nx-restored", "1");
+      d.textContent = txt;
+      t.appendChild(d);
+    });
+    t.scrollTop = t.scrollHeight;
+  }
+  function run() {
+    if (done) return;
+    var NC = window.NexaCloud;
+    if (!NC || !NC.session || !NC.api) return;
+    var t = document.getElementById("thread");
+    if (!t || t.querySelector(".msg")) return;
+    done = true;
+    NC.api("/rest/v1/conversations?select=id,title,created_at&order=created_at.desc&limit=1").then(function (c) {
+      var id = c && c[0] && c[0].id;
+      if (!id) return;
+      return NC.api("/rest/v1/messages?select=role,content&conversation_id=eq." + id + "&order=created_at.asc&limit=40").then(function (ms) {
+        render(ms);
+      });
+    }).catch(function () { done = false; });
+  }
+  setInterval(function () {
+    var v = document.getElementById("view-chat");
+    if (v && getComputedStyle(v).display !== "none") run();
+  }, 1200);
+  setTimeout(run, 2500);
+})();
