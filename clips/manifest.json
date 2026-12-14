@@ -1,0 +1,134 @@
+{
+ "library": "NEXA ad clips",
+ "generated": "2026-12-14",
+ "count": 4,
+ "note": "Paths are the real file names in this repository (GitHub upload adds a numeric prefix). Rebuilt from the actual tree.",
+ "items": [
+  {
+   "id": "biz_01_office_overtime",
+   "category": "biz",
+   "category_ar": "أعمال",
+   "label_ar": "عمل متأخر في المكتب",
+   "label_en": "Late night at the office",
+   "file": "biz/63-biz_01_office_overtime.mp4",
+   "poster": "posters/89-biz_01_office_overtime.jpg",
+   "bytes": 1020935,
+   "duration_s": 4.0,
+   "resolution": "1080x1920",
+   "fps": 30,
+   "codec": "h264",
+   "audio": "none",
+   "source": "Mixkit",
+   "source_url": "https://mixkit.co/free-stock-video/exhausted-man-working-in-an-office-overtime-39854/",
+   "license": "Mixkit Free License"
+  },
+  {
+   "id": "biz_05_businesswoman_product",
+   "category": "biz",
+   "category_ar": "أعمال",
+   "label_ar": "سيدة أعمال تقدّم منتجًا",
+   "label_en": "Businesswoman presenting a product",
+   "file": "biz/67-biz_05_businesswoman_product.mp4",
+   "poster": "posters/93-biz_05_businesswoman_product.jpg",
+   "bytes": 673874,
+   "duration_s": 4.0,
+   "resolution": "1080x1920",
+   "fps": 30,
+   "codec": "h264",
+   "audio": "none",
+   "source": "Coverr",
+   "source_url": "https://coverr.co/videos/businesswoman-presenting-product-jar-in-office-studio",
+   "license": "Coverr License"
+  },
+  {
+   "id": "ppl_02_woman_portrait_phone",
+   "category": "ppl",
+   "category_ar": "أشخاص",
+   "label_ar": "بورتريه امرأة على الهاتف",
+   "label_en": "Woman on her phone",
+   "file": "ppl/74-ppl_02_woman_portrait_phone.mp4",
+   "poster": "posters/100-ppl_02_woman_portrait_phone.jpg",
+   "bytes": 880870,
+   "duration_s": 4.0,
+   "resolution": "1080x1920",
+   "fps": 30,
+   "codec": "h264",
+   "audio": "none",
+   "source": "Mixkit",
+   "source_url": "https://mixkit.co/free-stock-video/portrait-of-a-woman-chatting-on-her-cell-phone-49939/",
+   "license": "Mixkit Free License"
+  },
+  {
+   "id": "tech_04_keyboard_macro",
+   "category": "tech",
+   "category_ar": "تكنولوجيا",
+   "label_ar": "لقطة قريبة للوحة مفاتيح",
+   "label_en": "Keyboard macro",
+   "file": "tech/61-tech_04_keyboard_macro.mp4",
+   "poster": "",
+   "bytes": 643820,
+   "duration_s": 4.0,
+   "resolution": "1080x1920",
+   "fps": 30,
+   "codec": "h264",
+   "audio": "none",
+   "source": "Coverr",
+   "source_url": "https://coverr.co/videos/macbook-keyboard-0adsktmgud",
+   "license": "Coverr License"
+  }
+ ],
+ "posters": [
+  {
+   "file": "posters/95-ai_02_black_smoke.jpg",
+   "bytes": 57584
+  },
+  {
+   "file": "posters/97-ai_04_light_connections.jpg",
+   "bytes": 120057
+  },
+  {
+   "file": "posters/89-biz_01_office_overtime.jpg",
+   "bytes": 118594
+  },
+  {
+   "file": "posters/90-biz_02_skyscrapers_walk.jpg",
+   "bytes": 165998
+  },
+  {
+   "file": "posters/91-biz_03_avenues_night.jpg",
+   "bytes": 137486
+  },
+  {
+   "file": "posters/93-biz_05_businesswoman_product.jpg",
+   "bytes": 107497
+  },
+  {
+   "file": "posters/99-ppl_01_man_smiling_phone.jpg",
+   "bytes": 121384
+  },
+  {
+   "file": "posters/100-ppl_02_woman_portrait_phone.jpg",
+   "bytes": 108975
+  },
+  {
+   "file": "posters/103-ppl_05_man_texting.jpg",
+   "bytes": 161703
+  },
+  {
+   "file": "posters/106-prod_03_perfume_gold.jpg",
+   "bytes": 96584
+  },
+  {
+   "file": "posters/108-prod_05_headphones_unbox.jpg",
+   "bytes": 94101
+  },
+  {
+   "file": "posters/84-tech_01_programmer.jpg",
+   "bytes": 123594
+  },
+  {
+   "file": "posters/86-tech_03_man_at_computer.jpg",
+   "bytes": 74809
+  }
+ ]
+}
