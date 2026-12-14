@@ -864,3 +864,164 @@
   setInterval(function () { load(); paint(); }, 4000);
   document.addEventListener("click", function () { setTimeout(paint, 500); }, true);
 })();
+
+
+/* ===== NEXA tool modes + help page + honest counters (appended, no design change) ===== */
+(function () {
+  "use strict";
+  if (window.__nxModes) return;
+  window.__nxModes = 1;
+
+  var MODES = {
+    "الترجمة": { id:"translate", sys:"أنت في وضع الترجمة. ترجم النص اللي المستخدم بيبعته للغة اللي يختارها ترجمة دقيقة أمينة، وحافظ على التنسيق. لو مش محدد لغة، اسأله يترجم لأي لغة. ردك يكون الترجمة نفسها، وبعدها سطر واحد بس لو فيه ملاحظة مهمة." },
+    "البحث": { id:"research", sys:"أنت في وضع البحث. ابحث على الويب عن أحدث المعلومات، وقارن المصادر، وارجّع إجابة منظمة بمصادر مذكورة. لو المعلومة مش متأكد منها قل مش متأكد." },
+    "الكتابة": { id:"writer", sys:"أنت في وضع الكتابة. اكتب النص المطلوب (مقال/بوست/رسالة) بأسلوب عربي واضح، منظم بعناوين ونقاط، وجاهز للاستخدام مباشرة من غير مقدمات." },
+    "البرمجة": { id:"code", sys:"أنت في وضع البرمجة. اكتب كود كامل قابل للتشغيل، بلوك كود واحد نضيف، مع شرح قصير بس للخطوات. اسأل عن اللغة لو مش واضحة." },
+    "الصوت": { id:"voice", sys:"أنت في وضع الصوت. المستخدم بيسجل أو بيكتب كلامه عشان يتحول لصوت. ساعده يجهّز النص المنطوق، ووضّح إن تشغيل الصوت بيتعمل من زرار الصوت في المحادثة." },
+    "PDF": { id:"pdf", sys:"أنت في وضع قراءة الملفات. المستخدم بيرفع ملف (PDF/صورة) عايز تلخيص أو إجابة منه. اقرأ الملف ورد على أسئلته بالتفصيل مع أرقام الصفحات لو متاحة." },
+    "التواصل الاجتماعي": { id:"social", sys:"أنت في وضع السوشيال. اكتب بوست جاهز للنشر لمنصة المستخدم (فيسبوك/انستجرام/لينكدإن/X) بنبرة مناسبة، مع هاشتاجات قصيرة، وجاهز للنسخ." }
+  };
+  var ACTIVE = null;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  /* ---- mode bar ---- */
+  function bar() {
+    var v = document.getElementById("view-chat");
+    if (!v) return null;
+    var el = document.getElementById("nx-mode-bar");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "nx-mode-bar";
+      el.style.cssText = "display:none;align-items:center;gap:10px;margin:8px 12px;padding:9px 12px;border:1px solid rgba(239,207,126,.35);background:rgba(239,207,126,.08);border-radius:12px;font:13px Cairo,sans-serif;color:#EFCF7E";
+      v.insertBefore(el, v.firstChild);
+    }
+    return el;
+  }
+  function paint() {
+    var el = bar(); if (!el) return;
+    if (!ACTIVE) { el.style.display = "none"; el.innerHTML = ""; return; }
+    el.style.display = "flex";
+    var extra = "";
+    if (ACTIVE === "الترجمة") {
+      extra = '<select id="nx-mode-lang" style="background:#111;color:#EFCF7E;border:1px solid rgba(239,207,126,.4);border-radius:8px;padding:4px 8px;font:12px Cairo,sans-serif">' +
+        ["الإنجليزية","الفرنسية","الألمانية","الإسبانية","التركية","العربية"].map(function(l){return '<option>'+l+'</option>'}).join("") + "</select>";
+    }
+    el.innerHTML = '<span style="font-weight:700">وضع ' + esc(ACTIVE) + '</span>' +
+      '<span style="opacity:.75;font-size:12px">الردود بتيجي جوه نفس المحادثة</span>' + extra +
+      '<button type="button" id="nx-mode-x" style="margin-inline-start:auto;background:transparent;border:0;color:#EFCF7E;font:16px Cairo,sans-serif;cursor:pointer">×</button>';
+    var x = document.getElementById("nx-mode-x");
+    if (x) x.addEventListener("click", function(){ ACTIVE = null; paint(); });
+  }
+
+  /* ---- nav interception ---- */
+  document.addEventListener("click", function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest(".nav a, .nav-item, .mnav a") : null;
+    if (!a) return;
+    var label = (a.textContent || "").trim();
+    if (MODES[label]) {
+      ACTIVE = label;
+      setTimeout(paint, 60);
+      setTimeout(function(){
+        var i = document.getElementById("chat-input");
+        if (i) i.setAttribute("placeholder", "اكتب هنا — وضع " + label);
+      }, 80);
+    } else if (label === "المحادثة") {
+      ACTIVE = null; paint();
+    } else if (label === "المساعدة") {
+      ev.preventDefault(); ev.stopPropagation();
+      setTimeout(openHelp, 30);
+    }
+  }, true);
+
+  /* ---- inject mode instruction into the server chat call ---- */
+  function installModeFetch() {
+    if (window.__nxModeFetch) return;
+    if (!window.__nxCloudShim) { setTimeout(installModeFetch, 400); return; }
+    window.__nxModeFetch = 1;
+    var prev = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      try {
+        var url = typeof input === "string" ? input : (input && input.url) || "";
+        if (ACTIVE && url.indexOf("/functions/v1/chat") !== -1 && init && typeof init.body === "string") {
+          var b = JSON.parse(init.body);
+          if (b && b.contents) {
+            var lang = document.getElementById("nx-mode-lang");
+            var sys = MODES[ACTIVE].sys + (lang ? (" اللغة الهدف: " + lang.value + ".") : "");
+            var first = b.contents[0];
+            if (first && first.role === "user" && first.parts && first.parts[0]) {
+              first.parts[0].text = "[وضع " + ACTIVE + "] " + first.parts[0].text;
+            }
+            b.systemInstruction = { parts: [{ text: sys }] };
+            init = Object.assign({}, init, { body: JSON.stringify(b) });
+          }
+        }
+      } catch (e) {}
+      return prev(input, init);
+    };
+  }
+  installModeFetch();
+
+  /* ---- help page ---- */
+  function openHelp() {
+    var old = document.getElementById("nx-help"); if (old) old.remove();
+    var d = document.createElement("div");
+    d.id = "nx-help";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto";
+    var qa = [
+      ["إزاي أبدأ؟", "اكتب سؤالك في المحادثة، أو اختار أداة من القايمة (ترجمة، بحث، كتابة، برمجة، صوت، PDF، سوشيال) وهي بتحوّل نفس المحادثة لوضع الأداة."],
+      ["الرصيد بيتحسب إزاي؟", "كل رسالة بتخصم كريديت واحد، والخصم بيحصل على السيرفر. لما يخلص بتظهرلك رسالة واضحة وزرار شحن."],
+      ["بياناتي محفوظة فين؟", "على سيرفر سحابي، عشان تلاقي محادثاتك من أي جهاز. مفتاح الموديل على السيرفر ومش في المتصفح."],
+      ["ليه توليد الصور مش شغال؟", "موديلات الصور مش متاحة على الخطة الحالية. هتظهرلك رسالة واضحة بدل ما تفشل في صمت."],
+      ["إزاي أحذف حسابي؟", "ابعت طلب من «حسابي» أو راسلنا من المحادثة واكتب «حذف الحساب» من نفس إيميل حسابك."]
+    ];
+    d.innerHTML = '<div style="max-width:520px;width:100%;background:#0b0b0b;border:1px solid rgba(239,207,126,.35);border-radius:16px;padding:18px;font:14px/1.7 Cairo,sans-serif;color:#eee">' +
+      '<div style="display:flex;align-items:center;margin-bottom:10px"><b style="color:#EFCF7E;font-size:17px">المساعدة</b>' +
+      '<button type="button" id="nx-help-x" style="margin-inline-start:auto;background:transparent;border:0;color:#EFCF7E;font-size:20px;cursor:pointer">×</button></div>' +
+      qa.map(function(p){ return '<div style="margin:10px 0;border-top:1px solid rgba(239,207,126,.14);padding-top:10px"><b style="color:#EFCF7E">'+esc(p[0])+'</b><div style="opacity:.9">'+esc(p[1])+'</div></div>' }).join("") +
+      '<button type="button" id="nx-help-contact" style="width:100%;margin-top:14px;background:#EFCF7E;color:#111;border:0;border-radius:10px;padding:11px;font:14px Cairo,sans-serif;font-weight:700;cursor:pointer">راسلنا من المحادثة</button></div>';
+    document.body.appendChild(d);
+    d.addEventListener("click", function (e) { if (e.target === d) d.remove(); });
+    document.getElementById("nx-help-x").addEventListener("click", function(){ d.remove(); });
+    document.getElementById("nx-help-contact").addEventListener("click", function () {
+      d.remove();
+      var i = document.getElementById("chat-input");
+      if (i) { i.value = "عندي استفسار عن NEXA: "; i.focus(); }
+    });
+  }
+
+  /* ---- honest counters on the dashboard ---- */
+  function fixCounts() {
+    var rows = document.querySelectorAll("#view-dashboard .layer");
+    if (!rows.length) return;
+    Array.prototype.forEach.call(rows, function (r) {
+      var b = r.querySelector("b"), s = r.querySelector("span");
+      var label = b ? (b.textContent || "").trim() : "";
+      if (!s) return;
+      if (label === "Agent" && /أدوات/.test(s.textContent || "")) {
+        var srv = 3, brw = 5;
+        s.textContent = (srv + brw) + " أدوات حقيقية: " + srv + " على السيرفر + " + brw + " في المتصفح";
+      }
+    });
+  }
+  setInterval(fixCounts, 2500);
+
+  /* ---- images: honest message when generation never returns ---- */
+  var imgWatch = null;
+  function watchStudio() {
+    var form = document.getElementById("studio-form");
+    if (!form || form.__nxW) return;
+    form.__nxW = 1;
+    form.addEventListener("submit", function () {
+      clearTimeout(imgWatch);
+      imgWatch = setTimeout(function () {
+        var o = document.getElementById("studio-out");
+        if (!o) return;
+        if (/جاري الإنشاء/.test(o.textContent || "")) {
+          o.innerHTML = '<div class="card"><b>توليد الصور مش متاح دلوقتي</b><p>موديلات الصور مش متاحة على الخطة الحالية، فالتوليد بيقف. تقدر تحلل الصور وترفعها في المحادثة عادي.</p></div>';
+        }
+      }, 40000);
+    }, true);
+  }
+  setInterval(watchStudio, 2500);
+})();
