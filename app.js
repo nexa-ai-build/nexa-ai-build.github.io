@@ -753,18 +753,15 @@
   "use strict";
   if (window.__nxRestore) return;
   window.__nxRestore = 1;
-  window.__nxRestoreLog = [];
-  var done = false, busy = false;
-  function log(s) { window.__nxRestoreLog.push(s); if (window.__nxRestoreLog.length > 30) window.__nxRestoreLog.shift(); }
+  var cached = [], fetching = false, painted = 0;
   function clean(t) { return String(t || "").replace(/\s*\(تنبيه من النظام:[^)]*\)/g, "").trim(); }
-  function render(ms) {
+  function paint() {
     var t = document.getElementById("thread");
-    if (!t) { log("no thread"); return; }
-    if (t.querySelector(".msg")) { log("thread has msgs"); return; }
+    if (!t || !cached.length) return;
+    if (t.querySelector(".msg")) return;
     var e = t.querySelector(".empty-thread");
     if (e && e.parentNode) e.parentNode.removeChild(e);
-    var n = 0;
-    ms.forEach(function (m) {
+    cached.forEach(function (m) {
       var txt = clean(m.content);
       if (!txt) return;
       var d = document.createElement("div");
@@ -772,34 +769,36 @@
       d.setAttribute("data-nx-restored", "1");
       d.textContent = txt;
       t.appendChild(d);
-      n++;
     });
-    log("rendered " + n);
+    painted++;
     t.scrollTop = t.scrollHeight;
   }
-  function run() {
-    if (done || busy) return;
+  function load() {
+    if (fetching || cached.length) return;
     var NC = window.NexaCloud;
-    if (!NC || !NC.session || !NC.api) { log("not ready"); return; }
-    var t = document.getElementById("thread");
-    if (!t) { log("no thread el"); return; }
-    if (t.querySelector(".msg")) { done = true; return; }
-    busy = true;
-    log("fetching");
+    if (!NC || !NC.session || !NC.api) return;
+    fetching = true;
     NC.api("/rest/v1/conversations?select=id,title&order=created_at.desc&limit=1").then(function (c) {
       var id = c && c[0] && c[0].id;
-      log("conv " + (id || "none"));
-      if (!id) { done = true; return; }
+      if (!id) return;
       return NC.api("/rest/v1/messages?select=role,content&conversation_id=eq." + id + "&order=created_at.asc&limit=40").then(function (ms) {
-        log("msgs " + ((ms || []).length));
-        render(ms);
-        done = true;
+        cached = ms || [];
+        paint();
       });
-    }).catch(function (e) { log("err " + String(e && e.message).slice(0, 60)); }).then(function () { busy = false; });
+    }).catch(function () { }).then(function () { fetching = false; });
   }
-  setInterval(function () {
+  function tick() {
     var v = document.getElementById("view-chat");
-    if (v && getComputedStyle(v).display !== "none") run();
-  }, 1000);
-  setTimeout(run, 3000);
+    if (!v || getComputedStyle(v).display === "none") return;
+    var t = document.getElementById("thread");
+    if (!t) return;
+    if (t.querySelector(".msg")) return;
+    if (!cached.length) { load(); return; }
+    paint();
+  }
+  setInterval(tick, 700);
+  try {
+    var th = document.getElementById("thread");
+    if (th) new MutationObserver(function () { if (cached.length) setTimeout(tick, 60); }).observe(th, { childList: true });
+  } catch (e) {}
 })();
