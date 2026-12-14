@@ -3,7 +3,7 @@
 (function(){
   var seg = location.pathname.replace(/\/+$/,"").split("/").pop() || "";
   seg = seg.toLowerCase();
-  var map = {library:"library", account:"account", settings:"dashboard", dashboard:"dashboard", agent:"agent", tools:"home", home:"home", chat:"chat", notifications:"notifications", studio:"studio", video:"video", voice:"chat", pdf:"chat", translate:"chat", write:"chat", code:"chat", search:"chat"};
+  var map = {library:"library", account:"account", settings:"dashboard", dashboard:"dashboard", agent:"agent", tools:"tools", home:"home", chat:"chat", notifications:"notifications", studio:"studio", video:"video", voice:"chat", pdf:"chat", translate:"chat", write:"chat", code:"chat", search:"chat"};
   if (seg === "login") { location.replace("/login/"); return; }
   var v = map[seg] || "home";
   location.replace("/?open=" + v);
