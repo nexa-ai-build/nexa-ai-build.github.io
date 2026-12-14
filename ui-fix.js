@@ -154,19 +154,20 @@
   function fixChatCopy() {
     var v = document.getElementById("view-chat");
     if (!v) return;
-    if (v.querySelector(".nx-chat-copy-done")) return;
-    var cands = v.querySelectorAll("p, div");
+    var cands = v.querySelectorAll("p, div, span");
     var target = null;
     for (var i = 0; i < cands.length; i++) {
       var e = cands[i];
+      if (e.classList && e.classList.contains("nx-chat-copy-done")) continue;
+      if (e.id === "nx-credits") continue;
       var t = (e.textContent || "").trim();
-      if (t.indexOf("المفتاح على السيرفر") === -1 && t.indexOf("المقترح لازم") === -1) continue;
-      if (t.length > 220) continue;
+      if (!t || t.length > 220) continue;
+      if (!/المفتاح|الإعدادات|المقترح|السيرفر/.test(t)) continue;
       target = e;
     }
     if (!target) return;
     target.textContent = "اكتب سؤالك وابعت، أو ارفق صورة أو ملف PDF.";
-    target.classList.add("nx-chat-copy-done");
+    if (target.classList) target.classList.add("nx-chat-copy-done");
   }
 
   function dedupeEmpty() {
