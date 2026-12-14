@@ -41,6 +41,10 @@
     "#nx-account .nxa-btn.ghost{background:transparent;color:#EFCF7E}" +
     "body:not(.nxc-signed) #nx-account .nxa-only-in{display:none}" +
     "body.nxc-signed #nx-account .nxa-only-out{display:none}" +
+    "#nx-app[data-nxview=\"home\"] #topbar,#nx-app[data-nxview=\"account\"] #topbar{display:flex;align-items:center;gap:10px;height:auto;min-height:64px;padding:8px 12px;overflow:visible;flex-wrap:nowrap}" +
+    "#nx-app[data-nxview=\"home\"] #topbar .brand,#nx-app[data-nxview=\"account\"] #topbar .brand{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;justify-content:center}" +
+    "#nx-app[data-nxview=\"home\"] #topbar .brand-txt small,#nx-app[data-nxview=\"account\"] #topbar .brand-txt small{display:none}" +
+    "#nx-app[data-nxview=\"home\"] #topbar .brand-mark svg,#nx-app[data-nxview=\"account\"] #topbar .brand-mark svg{width:26px;height:26px}" +
     "#chat-input{width:100%;box-sizing:border-box;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;resize:none;overflow-y:hidden;line-height:1.5}" +
     "@media (max-width:820px){#nx-app[data-nxview=\"chat\"] #view-chat{height:100% !important;min-height:0 !important}#view-chat .thread{overflow-y:auto !important}}";
   var st = document.createElement("style");
