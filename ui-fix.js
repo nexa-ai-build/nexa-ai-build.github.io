@@ -157,9 +157,10 @@
     var els = v.querySelectorAll("p, div, span, small, em, i, b");
     for (var i = 0; i < els.length; i++) {
       var e = els[i];
-      if (e.children.length) continue;
+      if (e.id === "nx-credits" || e.closest && e.closest("#nx-credits")) continue;
       var t = (e.textContent || "").trim();
-      if (!t) continue;
+      if (!t || t.length > 120) continue;
+      if (e.children.length && !/المفتاح على السيرفر|المقترح لازم|ابدأ بسؤال|ابعت سؤال/.test(t)) continue;
       if (/المفتاح على السيرفر|المقترح لازم|متسجل في الإعدادات|مفتاح/.test(t)) {
         e.style.setProperty("display", "none", "important");
         continue;
@@ -597,7 +598,7 @@
     openFromUrl();
     setTimeout(openFromUrl, 500);
     setTimeout(openFromUrl, 1500);
-    if (!window.__nxBadgeTimer) { window.__nxBadgeTimer = setInterval(hideBadges, 1200); }
+    if (!window.__nxBadgeTimer) { window.__nxBadgeTimer = setInterval(function () { hideBadges(); fixChatCopy(); }, 1200); }
     patchAuthFetch();
     wireCard();
     wireGuest();
