@@ -1604,6 +1604,27 @@
     return "";
   }
 
+  /* prefetch the voiceover as soon as the script text is typed, so the recorder never waits */
+  var cache = { text: "", audio: "", busy: null };
+  function prefetch(text) {
+    text = String(text || "").trim();
+    if (!text || text === cache.text) return;
+    if (cache.busy) return;
+    var NC = window.NexaCloud;
+    if (!NC || !NC.api) return;
+    cache.busy = NC.api("/functions/v1/tools", { method: "POST", body: { action: "tts", text: text.slice(0, 900), voice: "Kore" } })
+      .then(function (r) { if (r && r.audio) { cache.text = text; cache.audio = r.audio; } })
+      .catch(function () {})
+      .then(function () { cache.busy = null; });
+  }
+  document.addEventListener("input", function (ev) {
+    if (!ev.target || ev.target.id !== "video-script") return;
+    var t = ev.target.value;
+    clearTimeout(window.__nxTtsTimer);
+    window.__nxTtsTimer = setTimeout(function () { prefetch(t); }, 1200);
+  }, true);
+  window.__nxTtsPrefetch = prefetch;
+
   var installing = null;
   function install() {
     if (window.fetch && window.fetch.__nxTtsWrap) return;
@@ -1616,6 +1637,10 @@
           if (isTtsBody(b)) {
             var text = bodyText(b);
             var NC = window.NexaCloud;
+            if (cache.audio && cache.text && String(text).indexOf(cache.text.slice(0, 40)) !== -1) {
+              var cached = { candidates: [{ content: { parts: [{ inlineData: { mimeType: "audio/L16;rate=24000", data: cache.audio } }] } }] };
+              return Promise.resolve(new Response(JSON.stringify(cached), { status: 200, headers: { "Content-Type": "application/json" } }));
+            }
             if (text && NC && NC.api) {
               return NC.api("/functions/v1/tools", { method: "POST", body: { action: "tts", text: String(text).slice(0, 900), voice: "Kore" } })
                 .then(function (r) {
