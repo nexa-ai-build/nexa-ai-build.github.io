@@ -900,6 +900,8 @@
     "التواصل الاجتماعي": { id:"social", sys:"أنت في وضع السوشيال. اكتب بوست جاهز للنشر لمنصة المستخدم (فيسبوك/انستجرام/لينكدإن/X) بنبرة مناسبة، مع هاشتاجات قصيرة، وجاهز للنسخ." }
   };
   var ACTIVE = null;
+  window.__nxSetMode = function (label) { ACTIVE = MODES[label] ? label : null; paint(); };
+  window.__nxModeNow = function () { return ACTIVE; };
 
   function esc(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
@@ -1383,4 +1385,25 @@
       });
     }).catch(function () {});
   }
+})();
+
+
+/* ===== NEXA landing cards open the matching chat mode ===== */
+(function () {
+  "use strict";
+  if (window.__nxCards) return;
+  window.__nxCards = 1;
+  var MAP = { voice: "الصوت", pdf: "PDF", translate: "الترجمة", write: "الكتابة", code: "البرمجة", search: "البحث", social: "التواصل الاجتماعي" };
+  document.addEventListener("click", function (ev) {
+    var card = ev.target && ev.target.closest ? ev.target.closest("article.sect[data-nx]") : null;
+    if (!card) return;
+    var nx = card.getAttribute("data-nx");
+    var mode = MAP[nx];
+    if (!mode) return;
+    setTimeout(function () {
+      var nav = Array.prototype.slice.call(document.querySelectorAll(".nav a,.nav-item,.mnav a")).filter(function (a) { return (a.textContent || "").trim() === "المحادثة"; })[0];
+      if (nav) nav.click();
+      setTimeout(function () { if (window.__nxSetMode) window.__nxSetMode(mode); }, 120);
+    }, 40);
+  }, true);
 })();
