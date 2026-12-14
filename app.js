@@ -1421,6 +1421,14 @@
   function toast(t) { var el = document.getElementById("toast"); if (!el) return; el.textContent = t; el.classList.add("show"); clearTimeout(el.__nxT); el.__nxT = setTimeout(function () { el.classList.remove("show"); }, 3200); }
 
   /* ---------- images via pollinations (free, no key) ---------- */
+  function toEnglish(prompt) {
+    if (!/[\u0600-\u06FF]/.test(prompt)) return Promise.resolve(prompt);
+    var q = encodeURIComponent("Translate this image prompt to English. Output only the English prompt, no quotes, no extra words: " + prompt);
+    return fetch("https://text.pollinations.ai/" + q).then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) { var e = String(t || "").trim().replace(/^["']|["']$/g, "").slice(0, 300); return e || prompt; })
+      .catch(function () { return prompt; });
+  }
+
   function genImage(prompt, attempt) {
     attempt = attempt || 1;
     var url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=768&height=768&nologo=true";
@@ -1446,7 +1454,7 @@
     ev.stopImmediatePropagation();
     var out = document.getElementById("studio-out");
     if (out) out.innerHTML = '<div class="card"><b>جاري إنشاء الصورة…</b><p>الصور بتاخد من 10 لـ30 ثانية.</p></div>';
-    genImage(prompt).then(function (src) {
+    toEnglish(prompt).then(function (en) { return genImage(en); }).then(function (src) {
       if (!out) return;
       out.innerHTML = "";
       var card = document.createElement("div");
