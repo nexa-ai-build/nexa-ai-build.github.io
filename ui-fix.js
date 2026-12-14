@@ -250,10 +250,30 @@
     dedupeEmpty();
     fixChatCopy();
   }
+  function setLandingHidden(hide) {
+    var m = document.querySelector("main.main");
+    var nv = document.querySelector("nav.mnav");
+    var sd = document.querySelector("aside.side");
+    var list = [m, nv, sd];
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (!e) continue;
+      var want = hide ? "none" : "";
+      if ((e.style.display || "") !== want) e.style.display = want;
+    }
+    var root = document.documentElement;
+    if (hide) {
+      if (root.style.overflowY) root.style.overflowY = "";
+    } else if (root.style.overflowY !== "auto") {
+      root.style.overflowY = "auto";
+    }
+  }
+
   function markAppOpen() {
     var a = app();
     var open = !!(a && !a.hidden && a.getAttribute("data-nxview"));
     document.body.classList.toggle("nx-app-open", open);
+    setLandingHidden(open);
   }
 
   function retryView(want, ms) {
