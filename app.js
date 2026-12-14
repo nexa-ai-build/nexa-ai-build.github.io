@@ -759,7 +759,11 @@
   if (window.__nxRestore) return;
   window.__nxRestore = 1;
   var cached = [], fetching = false, painted = 0;
-  function clean(t) { return String(t || "").replace(/\s*\(تنبيه من النظام:[^)]*\)/g, "").trim(); }
+  function clean(t) {
+    var s = String(t || "").replace(/\s*\(تنبيه من النظام:[^)]*\)/g, "").trim();
+    if (/^المهمة:/.test(s) || /قرر الخطوة الجاية/.test(s)) return "";
+    return s;
+  }
   function paint() {
     var t = document.getElementById("thread");
     if (!t || !cached.length) return;
