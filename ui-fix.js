@@ -717,19 +717,23 @@
 
   function showLanding() {
     var a = app();
+    var wasOpen = !!(a && !a.hidden);
     if (a) { a.hidden = true; a.setAttribute("hidden", ""); a.removeAttribute("data-nxview"); }
     document.body.classList.remove("nx-app-open");
     var hv = document.getElementById("view-home");
     if (hv) hv.style.removeProperty("display");
     var ac = document.getElementById("nx-account");
     if (ac) ac.style.removeProperty("display");
-    try { window.scrollTo(0, 0); } catch (e) {}
+    if (wasOpen) { try { window.scrollTo(0, 0); } catch (e) {} }
   }
   window.__nxShowLanding = showLanding;
 
   function openFromUrl() {
     var m = (location.search || "").match(/[?&]open=([a-z]+)/);
     if (!m) return;
+    var done = window.__nxUrlDone || (window.__nxUrlDone = {});
+    if (done[location.search]) return;
+    done[location.search] = 1;
     var v = m[1];
     if (v === "account") { showAccount(); return; }
     if (v === "tools") { showTools(); return; }
