@@ -445,16 +445,16 @@
       return '<div class="item"><svg class="ic"><use href="#i-bell"/></svg><div class="item-main"><b>' + esc((n && n.text) || '') + '</b><span>' + esc((n && n.kind) || '') + '</span></div></div>';
     }).join('');
   }
+  function applyView(name) {
+    $$('#nx-app .view').forEach(function (x) { x.classList.toggle('is-active', x.getAttribute('data-view') === name); });
+    $$('#nx-app .tab').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-tab') === name); });
+    var tb = document.getElementById('topbar'); if (tb) tb.style.display = (name === 'home') ? '' : 'none';
+    if (name === 'library') renderLibrary();
+    if (name === 'notifications') renderNotifs();
+  }
   function switchView(name) {
     if (!isAppOpen()) openApp();
-    setTimeout(function () {
-      var views = $$('#nx-app .view');
-      views.forEach(function (x) { x.classList.toggle('is-active', x.getAttribute('data-view') === name); });
-      $$('#nx-app .tab').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-tab') === name); });
-      var tb = document.getElementById('topbar'); if (tb) tb.style.display = (name === 'home') ? '' : 'none';
-      if (name === 'library') renderLibrary();
-      if (name === 'notifications') renderNotifs();
-    }, 90);
+    [80, 260, 550, 950, 1400].forEach(function (d) { setTimeout(function () { if (isAppOpen()) applyView(name); }, d); });
   }
   var MNAV = { home: 'home', library: 'library', bell: 'notifications', account: 'dashboard', chat: 'chat' };
   document.addEventListener('click', function (ev) {
