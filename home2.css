@@ -36,7 +36,7 @@ body.needs-login .login-btn{display:inline-flex}
 .home-mob .foot-mob{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:4px;padding:14px 0 6px;font-size:11px;color:#6d7789;letter-spacing:.02em;direction:rtl;text-align:center}
 .home-mob .foot-mob span{direction:rtl;unicode-bidi:isolate}
 .home-mob .foot-mob span[dir=ltr]{direction:ltr}
-.home-mob{padding-bottom:86px!important;min-height:100dvh}
+.home-mob{padding-bottom:118px!important;min-height:0}
 .home-mob .tabbar{padding-bottom:0}
 @media (min-width:1024px){
   .home-mob{display:none}
