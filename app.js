@@ -748,3 +748,36 @@
   }
   setInterval(function () { if (rows().length) { paint(); check(); } }, 1500);
 })();
+
+/* ===== NEXA video page: show the real input by default, no dead space ===== */
+(function () {
+  "use strict";
+  if (window.__nxVideoFix) return;
+  window.__nxVideoFix = 1;
+  function openScriptTab() {
+    var v = document.getElementById("view-video");
+    if (!v) return;
+    var ta = v.querySelector("#video-script");
+    if (!ta) return;
+    var r = ta.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) return;
+    var tabs = Array.prototype.slice.call(v.querySelectorAll("button"));
+    var t = tabs.filter(function (b) { return /فيديو من نص/.test(b.textContent || ""); })[0];
+    if (t) t.click();
+  }
+  function killDeadSpace() {
+    var v = document.getElementById("view-video");
+    if (!v) return;
+    Array.prototype.slice.call(v.querySelectorAll(".vseg-pane,.studio,.card")).forEach(function (p) {
+      var cs = getComputedStyle(p);
+      if (parseFloat(cs.minHeight) > 140) p.style.minHeight = "0";
+      if (parseFloat(cs.height) > 240) p.style.height = "auto";
+    });
+  }
+  var n = 0;
+  var iv = setInterval(function () {
+    var v = document.getElementById("view-video");
+    if (v && getComputedStyle(v).display !== "none") { openScriptTab(); killDeadSpace(); }
+    if (++n > 400) clearInterval(iv);
+  }, 900);
+})();
