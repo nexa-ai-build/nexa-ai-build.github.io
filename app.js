@@ -1128,7 +1128,8 @@
       headers: { apikey: c.key, Authorization: "Bearer " + t }
     }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
       if (!rows || !rows.length) { box.innerHTML = '<div style="opacity:.6;font-size:13px">مفيش طلبات لسه.</div>'; return; }
-      box.innerHTML = rows.map(function (x) {
+      if (!rows.length) box.innerHTML = "";
+      box.innerHTML += rows.map(function (x) {
         var st = x.status === "pending" ? "قيد المراجعة" : (x.status === "approved" ? "تم" : (x.status === "rejected" ? "مرفوض" : x.status));
         var col = x.status === "pending" ? "#EFCF7E" : (x.status === "approved" ? "#7ED9A0" : "#E08B8B");
         return '<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(239,207,126,.12);font-size:13px">' +
@@ -1137,6 +1138,18 @@
           '<span style="color:' + col + '">' + esc(st) + "</span></div>";
       }).join("");
     }).catch(function () { box.textContent = "مقدرتش أقرأ الطلبات."; });
+    fetch(c.url + "/rest/v1/account_requests?select=note,status,created_at&user_id=eq." + uid + "&order=created_at.desc&limit=5", {
+      headers: { apikey: c.key, Authorization: "Bearer " + t }
+    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows2) {
+      if (!rows2 || !rows2.length) return;
+      var b2 = document.getElementById("nx-myreq-list"); if (!b2) return;
+      b2.innerHTML += rows2.map(function (x) {
+        var st = x.status === "pending" ? "قيد المراجعة" : (x.status === "approved" ? "تم" : (x.status === "rejected" ? "مرفوض" : x.status));
+        var col = x.status === "pending" ? "#EFCF7E" : (x.status === "approved" ? "#7ED9A0" : "#E08B8B");
+        return '<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(239,207,126,.12);font-size:13px">' +
+          '<b>حذف الحساب</b><span style="opacity:.6;flex:1"></span><span style="color:' + col + '">' + esc(st) + "</span></div>";
+      }).join("");
+    }).catch(function () {});
   }
 
   /* ---------- dashboard section ---------- */
@@ -1150,11 +1163,25 @@
     box.innerHTML = '<b style="color:#EFCF7E;font-size:15px">الرصيد والطلبات</b>' +
       '<div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap">' +
       '<button type="button" id="nx-req-btn" style="background:#EFCF7E;color:#111;border:0;border-radius:10px;padding:9px 14px;font:13px Cairo,sans-serif;font-weight:700;cursor:pointer">اطلب زيادة رصيد</button>' +
-      '<button type="button" id="nx-terms-btn" style="background:transparent;color:#EFCF7E;border:1px solid rgba(239,207,126,.45);border-radius:10px;padding:9px 14px;font:13px Cairo,sans-serif;cursor:pointer">الشروط والخصوصية</button></div>' +
+      '<button type="button" id="nx-terms-btn" style="background:transparent;color:#EFCF7E;border:1px solid rgba(239,207,126,.45);border-radius:10px;padding:9px 14px;font:13px Cairo,sans-serif;cursor:pointer">الشروط والخصوصية</button>' +
+      '<button type="button" id="nx-del-btn" style="background:transparent;color:#E08B8B;border:1px solid rgba(224,139,139,.45);border-radius:10px;padding:9px 14px;font:13px Cairo,sans-serif;cursor:pointer">طلب حذف الحساب</button></div>' +
       '<div style="opacity:.8;margin-bottom:6px">طلباتي</div><div id="nx-myreq-list" style="font-size:13px"></div>';
     v.appendChild(box);
     document.getElementById("nx-req-btn").addEventListener("click", openForm);
     document.getElementById("nx-terms-btn").addEventListener("click", openTerms);
+    document.getElementById("nx-del-btn").addEventListener("click", function () {
+      if (!window.confirm("تأكيد: هنستلم طلب حذف حسابك وبياناتك وهنراجعه ونمسح بياناتك. تحب تكمّل؟")) return;
+      var c = C(), t = TOK(), uid = UID();
+      if (!c || !t || !uid) { alert("لازم تسجل الدخول الأول."); return; }
+      fetch(c.url + "/rest/v1/account_requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: c.key, Authorization: "Bearer " + t, Prefer: "return=minimal" },
+        body: JSON.stringify({ user_id: uid, note: "طلب حذف الحساب من صفحة حسابي", status: "pending" })
+      }).then(function (r) {
+        if (r.ok) { alert("تم إرسال طلب حذف الحساب. بنراجعه وهنمسح بياناتك."); loadMine(); }
+        else { return r.text().then(function (x) { alert("مقدرتش أبعت الطلب: " + String(x).slice(0, 120)); }); }
+      }).catch(function (e) { alert("مقدرتش أبعت الطلب: " + String(e && e.message).slice(0, 80)); });
+    });
     loadMine();
   }
   setInterval(addSection, 2000);
