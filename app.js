@@ -1708,3 +1708,20 @@
     window.__nxAudioOk = false;
   });
 })();
+
+/* ===== NEXA mobile chat layout fix (v73): thread + composer were in a flex ROW and collapsed ===== */
+(function () {
+  "use strict";
+  if (document.getElementById("nx-chat-fix")) return;
+  var css = "@media (max-width: 820px){" +
+    "#view-chat{flex-direction:column !important;align-items:stretch !important}" +
+    "#view-chat .thread{flex:1 1 auto !important;width:100% !important;max-width:100% !important;min-width:0 !important;order:1 !important}" +
+    "#view-chat .composer{position:relative !important;left:auto !important;right:auto !important;width:100% !important;max-width:100% !important;flex:0 0 auto !important;order:2 !important;margin-top:8px !important}" +
+    "#view-chat .msg{max-width:86% !important;min-width:0 !important;width:auto !important;word-break:break-word !important}" +
+    "#view-chat .thread>*{min-width:0 !important}" +
+    "}";
+  var s = document.createElement("style");
+  s.id = "nx-chat-fix";
+  s.textContent = css;
+  document.head.appendChild(s);
+})();
