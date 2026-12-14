@@ -452,10 +452,22 @@
     if (name === 'library') renderLibrary();
     if (name === 'notifications') renderNotifs();
   }
+  var desiredView = null;
   function switchView(name) {
+    desiredView = name;
     if (!isAppOpen()) openApp();
-    [80, 260, 550, 950, 1400].forEach(function (d) { setTimeout(function () { if (isAppOpen()) applyView(name); }, d); });
+    [80, 260, 550, 950, 1400].forEach(function (d) { setTimeout(function () { if (isAppOpen() && desiredView === name) applyView(name); }, d); });
   }
+  function guardLoop() {
+    var host = document.querySelector('#nx-app .views');
+    if (!host || !window.MutationObserver) return;
+    new MutationObserver(function () {
+      if (!desiredView || !isAppOpen()) return;
+      var any = document.querySelector('#nx-app .view.is-active');
+      if (!any) applyView(desiredView);
+    }).observe(host, { attributes: true, subtree: true, attributeFilter: ['class'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', guardLoop); else setTimeout(guardLoop, 300);
   var MNAV = { home: 'home', library: 'library', bell: 'notifications', account: 'dashboard', chat: 'chat' };
   document.addEventListener('click', function (ev) {
     var t = ev.target && ev.target.closest ? ev.target.closest('#nx-app .tab[data-tab]') : null;
