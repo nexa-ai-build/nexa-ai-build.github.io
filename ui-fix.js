@@ -154,21 +154,19 @@
   function fixChatCopy() {
     var v = document.getElementById("view-chat");
     if (!v) return;
-    var els = v.querySelectorAll("p, div, span, small, em, i, b");
-    for (var i = 0; i < els.length; i++) {
-      var e = els[i];
-      if (e.id === "nx-credits" || e.closest && e.closest("#nx-credits")) continue;
+    if (v.querySelector(".nx-chat-copy-done")) return;
+    var cands = v.querySelectorAll("p, div");
+    var target = null;
+    for (var i = 0; i < cands.length; i++) {
+      var e = cands[i];
       var t = (e.textContent || "").trim();
-      if (!t || t.length > 120) continue;
-      if (e.children.length) continue;
-      if (/المفتاح على السيرفر|المقترح لازم|متسجل في الإعدادات|مفتاح/.test(t)) {
-        e.style.setProperty("display", "none", "important");
-        continue;
-      }
-      if (/^(ابدأ بسؤال|ابعت سؤال|اكتب سؤال)/.test(t)) {
-        e.textContent = "اكتب سؤالك وابعت، أو ارفق صورة أو ملف PDF.";
-      }
+      if (t.indexOf("المفتاح على السيرفر") === -1 && t.indexOf("المقترح لازم") === -1) continue;
+      if (t.length > 220) continue;
+      target = e;
     }
+    if (!target) return;
+    target.textContent = "اكتب سؤالك وابعت، أو ارفق صورة أو ملف PDF.";
+    target.classList.add("nx-chat-copy-done");
   }
 
   function dedupeEmpty() {
