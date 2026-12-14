@@ -56,7 +56,7 @@
     ".hero{overflow:hidden;border-radius:22px}" +
     "img.mplanet{max-width:100%}" +
     "body.nx-app-open main.main,body.nx-app-open nav.mnav,body.nx-app-open aside.side{display:none !important}" +
-    "body.nxc-open #nxc-toggle{visibility:hidden !important}" +
+    "body.nxc-open #nxc-toggle,body:has(#nxc-card.open) #nxc-toggle{visibility:hidden !important}" +
     "#nx-app[data-nxview=\"account\"] .views{display:none !important}" +
     "#nx-app[data-nxview=\"account\"] #topbar,#nx-app[data-nxview=\"tools\"] #topbar{display:flex !important}" +
     "#nx-app[data-nxview=\"tools\"] .views{display:none !important}" +
