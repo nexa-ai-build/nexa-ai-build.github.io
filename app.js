@@ -644,15 +644,7 @@
         var ADD = "عندك أدوات تنفيذ حقيقية: generate_image (ترسم صورة من وصف نصي) و code_writer (تكتب كود برمجي كامل). لما الطلب يحتاج رسم صورة استدعِ generate_image، ولما يحتاج كود استدعِ code_writer، وما تقولش إنك مش قادر ترسم أو تكتب كود. لو الأداة رجّعت إنها مش متاحة دلوقتي، قول للمستخدم بصراحة إن الحاجة مش متاحة من غير ما تخترع نتيجة.";
         if (body.systemInstruction && body.systemInstruction.parts) body.systemInstruction.parts = body.systemInstruction.parts.concat([{ text: ADD }]);
         else body.systemInstruction = { parts: [{ text: ADD }] };
-        try {
-          var cs = body.contents || [];
-          for (var ci = cs.length - 1; ci >= 0; ci--) {
-            if (cs[ci] && cs[ci].role !== "model" && cs[ci].parts) {
-              cs[ci].parts = cs[ci].parts.concat([{ text: "(تنبيه من النظام: الأدوات generate_image و code_writer متاحة لك فعليًا في هذه المحادثة — استدعِها بدل الاعتذار عن عدم القدرة.)" }]);
-              break;
-            }
-          }
-        } catch (e) {}
+
         init = Object.assign({}, init, { body: JSON.stringify(body) });
       } else { body = null; }
     }
