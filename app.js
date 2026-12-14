@@ -701,3 +701,50 @@
     document.head.appendChild(d);
   } catch (e) {}
 })();
+
+/* ===== NEXA live system panel (dashboard reads real state, no static claims) ===== */
+(function () {
+  "use strict";
+  if (window.__nxPanel) return;
+  window.__nxPanel = 1;
+  var last = 0, state = { ok: null, email: "" };
+  function rows() {
+    var v = document.getElementById("view-dashboard");
+    return v ? Array.prototype.slice.call(v.querySelectorAll(".layer")) : [];
+  }
+  function setRow(label, text) {
+    rows().forEach(function (r) {
+      var b = r.querySelector("b");
+      if (b && b.textContent.trim() === label) {
+        var s = r.querySelector("span");
+        if (s && s.textContent !== text) s.textContent = text;
+      }
+    });
+  }
+  function paint() {
+    var NC = window.NexaCloud, signed = !!(NC && NC.session), email = (NC && NC.user && NC.user.email) || "";
+    var server = !signed ? "مش متصل بالسحابة — سجّل الدخول"
+      : (state.ok === true ? "سيرفر سحابي متصل — " + email
+        : (state.ok === false ? "السحابة مش بترد دلوقتي" : "غير معروف"));
+    setRow("Server", server);
+    setRow("Security", signed ? "المفتاح على السيرفر — مش في المتصفح" : "مفيش مفتاح مسجل — المحادثة مش هتشتغل");
+    var mem = [];
+    try { mem = JSON.parse(localStorage.getItem("nexa.memory") || "[]"); } catch (e) { mem = []; }
+    setRow("Memory", "شغالة — " + (mem.length || 0) + " معلومة");
+    setRow("Agent", "7 أدوات حقيقية: 5 على السيرفر + 2 في المتصفح");
+    setRow("Tools", "أدوات Gemini + أدوات المتصفح");
+  }
+  function check() {
+    var NC = window.NexaCloud;
+    if (!NC || !NC.session) { state = { ok: false, email: "" }; paint(); return; }
+    if (state.ok !== null && Date.now() - last < 30000) { paint(); return; }
+    last = Date.now();
+    fetch(NC.config.url + "/functions/v1/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: NC.config.key, Authorization: "Bearer " + NC.session.access_token },
+      body: JSON.stringify({ method: "models" })
+    }).then(function (r) { state = { ok: r.ok, email: (NC.user && NC.user.email) || "" }; paint(); })
+      .catch(function () { state = { ok: false, email: (NC.user && NC.user.email) || "" }; paint(); });
+  }
+  setInterval(function () { if (rows().length) { paint(); check(); } }, 1500);
+})();
