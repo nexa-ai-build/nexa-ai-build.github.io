@@ -1245,3 +1245,57 @@
     if (th) { obs.observe(th, { childList: true, subtree: true }); clearInterval(iv); }
   }, 800);
 })();
+
+
+/* ===== NEXA keep the user's bubble when a conversation starts (app wipes it at 2 msgs) ===== */
+(function () {
+  "use strict";
+  if (window.__nxUserBubble) return;
+  window.__nxUserBubble = 1;
+  var pending = null;
+
+  document.addEventListener("submit", function (ev) {
+    var f = ev.target;
+    if (!f || f.id !== "chatbar") return;
+    var inp = document.getElementById("chat-input");
+    var txt = inp ? String(inp.value || "").trim() : "";
+    var att = document.getElementById("attached");
+    var chip = att ? att.querySelector(".att") : null;
+    var name = chip ? (chip.textContent || "").trim() : "";
+    var use = chip ? chip.querySelector("use") : null;
+    var href = use ? (use.getAttribute("href") || "") : "";
+    var kind = /image/.test(href) ? "image" : (/video/.test(href) ? "video" : (/pdf/.test(href) ? "pdf" : ""));
+    if (!txt && !name) return;
+    pending = { txt: txt || " ", name: name, kind: kind, ts: Date.now() };
+    setTimeout(fix, 120);
+    setTimeout(fix, 700);
+    setTimeout(fix, 1600);
+  }, true);
+
+  function fix() {
+    if (!pending) return;
+    var th = document.getElementById("thread");
+    if (!th) return;
+    var mine = th.querySelector('[data-nx-ub="1"]');
+    var real = th.querySelector(".msg.user");
+    if (real) { if (mine) mine.remove(); pending = null; return; }
+    if (!th.querySelector(".msg.bot")) return;
+    if (mine) return;
+    var d = document.createElement("div");
+    d.className = "msg user";
+    d.setAttribute("data-nx-ub", "1");
+    if (pending.name) {
+      var c = document.createElement("div");
+      c.className = "att";
+      c.innerHTML = '<svg class="ic"><use href="#i-' + (pending.kind || "pdf") + '"/></svg>';
+      c.appendChild(document.createTextNode(pending.name));
+      d.appendChild(c);
+    }
+    var t = document.createElement("div");
+    t.textContent = pending.txt;
+    d.appendChild(t);
+    var firstBot = th.querySelector(".msg.bot");
+    if (firstBot && firstBot.parentElement === th) th.insertBefore(d, firstBot);
+    else th.appendChild(d);
+  }
+})();
