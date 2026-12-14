@@ -163,6 +163,13 @@
     fixBadge();
     fixLabels();
   }
+  function clearViews() {
+    var hv = document.getElementById("view-home");
+    if (hv) hv.style.removeProperty("display");
+    var ac = document.getElementById("nx-account");
+    if (ac) ac.style.removeProperty("display");
+  }
+
   function showHome() {
     var app = document.getElementById("nx-app");
     if (!app) return;
@@ -173,6 +180,7 @@
   function showHome() {
     var a = document.getElementById("nx-app");
     if (!a) return;
+    clearViews();
     a.hidden = false;
     a.removeAttribute("hidden");
     a.setAttribute("data-nxview", "home");
@@ -376,6 +384,7 @@
     buildAccount();
     var a = app();
     if (!a) return;
+    clearViews();
     a.hidden = false;
     a.removeAttribute("hidden");
     a.setAttribute("data-nxview", "account");
@@ -391,6 +400,19 @@
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   window.__nxShowAccount = showAccount;
+
+  function bindOtherTabs() {
+    if (window.__nxOtherTabs) return;
+    window.__nxOtherTabs = 1;
+    window.addEventListener("click", function (ev) {
+      var el2 = ev.target;
+      var t = el2 && el2.closest ? el2.closest(".tab") : null;
+      if (!t) return;
+      var k = t.getAttribute("data-tab");
+      if (k === "home" || k === "dashboard") return;
+      clearViews();
+    }, true);
+  }
 
   function bindAccountTab() {
     if (window.__nxAccountTab) return;
@@ -447,6 +469,7 @@
     buildHome();
     bindHomeTab();
     bindAccountTab();
+    bindOtherTabs();
     buildAccount();
     paintAccount();
     patchAuthFetch();
@@ -461,6 +484,7 @@
     nTries++;
     bindHomeTab();
     bindAccountTab();
+    bindOtherTabs();
     buildAccount();
     paintAccount();
     wireComposer();
