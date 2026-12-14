@@ -41,10 +41,11 @@
     "#nx-account .nxa-btn.ghost{background:transparent;color:#EFCF7E}" +
     "body:not(.nxc-signed) #nx-account .nxa-only-in{display:none}" +
     "body.nxc-signed #nx-account .nxa-only-out{display:none}" +
-    "#nx-app[data-nxview=\"home\"] #topbar,#nx-app[data-nxview=\"account\"] #topbar{display:flex;align-items:center;gap:10px;height:auto;min-height:64px;padding:8px 12px;overflow:visible;flex-wrap:nowrap}" +
-    "#nx-app[data-nxview=\"home\"] #topbar .brand,#nx-app[data-nxview=\"account\"] #topbar .brand{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;justify-content:center}" +
-    "#nx-app[data-nxview=\"home\"] #topbar .brand-txt small,#nx-app[data-nxview=\"account\"] #topbar .brand-txt small{display:none}" +
-    "#nx-app[data-nxview=\"home\"] #topbar .brand-mark svg,#nx-app[data-nxview=\"account\"] #topbar .brand-mark svg{width:26px;height:26px}" +
+    "#topbar{display:flex;align-items:center;gap:10px;height:auto;min-height:64px;padding:8px 12px;overflow:visible;flex-wrap:nowrap}" +
+    "#topbar .brand{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;justify-content:center}" +
+    "#topbar .brand-txt small{display:none}" +
+    "#topbar .brand-mark svg{width:26px;height:26px}" +
+    "#topbar .brand-txt,#topbar .brand-name{white-space:nowrap}" +
     "#chat-input{width:100%;box-sizing:border-box;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;resize:none;overflow-y:hidden;line-height:1.5}" +
     "@media (max-width:820px){#nx-app[data-nxview=\"chat\"] #view-chat{height:100% !important;min-height:0 !important}#view-chat .thread{overflow-y:auto !important}}";
   var st = document.createElement("style");
@@ -156,6 +157,7 @@
 
   function tick() {
     buildHome();
+    paintAccount();
     hideBadges();
     paintHome();
     fillEmpty("library-list", "المكتبة فاضية", "أي صورة أو فيديو أو ملف تحفظه هيظهر هنا.", "ابدأ محادثة", "chat");
@@ -352,7 +354,7 @@
       '<div class="nxa-card nxa-only-out">' +
       '<p class="nxa-v">مش مسجّل دخول. سجّل دخولك عشان تشوف بيانات حسابك ورصيدك.</p>' +
       "</div>" +
-      '<button type="button" class="nxa-btn" id="nxa-login">تسجيل الدخول</button>' +
+      '<button type="button" class="nxa-btn nxa-only-in" id="nxa-login">تسجيل الدخول</button>' +
       '<button type="button" class="nxa-btn ghost nxa-only-in" id="nxa-out">خروج من الحساب</button>' +
       '<button type="button" class="nxa-btn ghost" id="nxa-settings">الإعدادات</button>' +
       "</div>";
@@ -376,7 +378,17 @@
     var e = document.getElementById("nxa-email");
     if (e) e.textContent = u ? (u.email || "غير متاح") : "غير متاح";
     var c = document.getElementById("nxa-credits");
-    if (c) c.textContent = u ? (u.credits != null ? String(u.credits) : "غير متاح") : "غير متاح";
+    if (c) {
+      var pill = document.getElementById("nx-credits");
+      var ptext = pill ? (pill.textContent || "") : "";
+      var m = ptext.match(/\d+/);
+      var planM = ptext.split("·")[1];
+      var plan = planM ? planM.trim() : "";
+      if (!u) c.textContent = "غير متاح";
+      else if (m) c.textContent = m[0] + " كريديت" + (plan ? " · " + plan : "");
+      else if (u.credits != null) c.textContent = u.credits + " كريديت";
+      else c.textContent = "غير متاح";
+    }
     var st = document.getElementById("nxa-status");
     if (st) st.textContent = u ? "متصل" : "غير متصل";
   }
