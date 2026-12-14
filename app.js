@@ -119,3 +119,175 @@
   try { new MutationObserver(addRetry).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   setInterval(addRetry, 1500);
 })();
+
+/* ===== NEXA tools + memory center (appended, no design file touched) ===== */
+(function () {
+  "use strict";
+  if (document.getElementById("nx-tools")) return;
+
+  var CSS = ""
+   + "#nx-tools{position:fixed;inset:0;z-index:99998;display:none;align-items:center;justify-content:center;background:rgba(4,5,8,.78);backdrop-filter:blur(6px)}"
+   + "#nx-tools.on{display:flex}"
+   + "#nx-tools .box{width:min(760px,94vw);max-height:88vh;overflow:auto;background:#0b0e13;border:1px solid rgba(239,207,126,.28);border-radius:18px;padding:18px;font-family:Cairo,sans-serif;color:#F6EEDC}"
+   + "#nx-tools h3{margin:0 0 12px;color:#EFCF7E;font-size:17px}"
+   + "#nx-tools .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}"
+   + "#nx-tools .tabs button{flex:1 1 auto;padding:8px 12px;border-radius:999px;border:1px solid rgba(239,207,126,.3);background:transparent;color:#cfc6b3;font:13px Cairo,sans-serif;cursor:pointer}"
+   + "#nx-tools .tabs button.on{background:rgba(239,207,126,.16);color:#EFCF7E;border-color:rgba(239,207,126,.6)}"
+   + "#nx-tools input,#nx-tools textarea,#nx-tools select{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #26303c;background:#0e1319;color:#fff;font:14px Cairo,sans-serif;margin-bottom:8px}"
+   + "#nx-tools textarea{min-height:80px;resize:vertical}"
+   + "#nx-tools .go{padding:10px 18px;border-radius:10px;border:0;background:#EFCF7E;color:#111;font:700 14px Cairo,sans-serif;cursor:pointer}"
+   + "#nx-tools .go[disabled]{opacity:.55;cursor:default}"
+   + "#nx-tools .out{margin-top:12px;white-space:pre-wrap;line-height:1.7;font-size:14px;color:#e8e2d4}"
+   + "#nx-tools .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border:1px solid #1d242e;border-radius:12px;padding:10px;margin-bottom:8px}"
+   + "#nx-tools .row button{border:0;background:transparent;color:#ff8080;cursor:pointer;font-size:12px}"
+   + "#nx-tools .close{float:left;border:0;background:transparent;color:#9aa4b2;font-size:20px;cursor:pointer}"
+   + "#nx-tools .src{font-size:12px;color:#8b96ab;margin-top:8px}"
+   + "#nx-tools .src a{color:#EFCF7E}";
+
+  var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+
+  var el = document.createElement("div");
+  el.id = "nx-tools";
+  el.innerHTML = '<div class="box"><button class="close" type="button">×</button><h3>مركز أدوات NEXA</h3>'
+   + '<div class="tabs">'
+   + '<button data-t="memory" class="on" type="button">الذاكرة</button>'
+   + '<button data-t="search" type="button">بحث</button>'
+   + '<button data-t="translate" type="button">ترجمة</button>'
+   + '<button data-t="tts" type="button">صوت</button>'
+   + '<button data-t="stt" type="button">تفريغ صوت</button>'
+   + '</div><div id="nx-pane"></div><div class="out" id="nx-out"></div></div>';
+  document.body.appendChild(el);
+
+  var pane = el.querySelector("#nx-pane"), out = el.querySelector("#nx-out");
+  function api(path, body) {
+    if (!window.NexaCloud || !window.NexaCloud.user) return Promise.reject(new Error("سجّل الدخول الأول."));
+    return window.NexaCloud.api(path, { method: "POST", body: body });
+  }
+  function say(t) { out.textContent = t; }
+  function esc(s) { return String(s || "").replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+
+  var PANES = {
+    memory: function () {
+      pane.innerHTML = '<input id="m-add" placeholder="اكتب حاجة تحب نيكسا تفتكرها…"><button class="go" id="m-add-go" type="button">أضف للذاكرة</button> '
+        + '<button class="go" id="m-sum" type="button" style="background:#1b2430;color:#EFCF7E">حدّث الملخص</button><div id="m-list" style="margin-top:12px"></div>';
+      pane.querySelector("#m-add-go").onclick = function () {
+        var v = pane.querySelector("#m-add").value.trim(); if (!v) return;
+        say("بيحفظ…");
+        api("/functions/v1/memory", { action: "add", content: v }).then(function () { say("اتحفظت."); loadMem(); }).catch(function (e) { say("مش قادر أحفظ: " + e.message); });
+      };
+      pane.querySelector("#m-sum").onclick = function () {
+        say("بيلخّص…");
+        api("/functions/v1/memory", { action: "summarize" }).then(function (r) { say("الملخص: " + (r.summary || "")); loadMem(); }).catch(function (e) { say("فشل: " + e.message); });
+      };
+      loadMem();
+    },
+    search: function () {
+      pane.innerHTML = '<input id="s-q" placeholder="ابحث عن…"><button class="go" id="s-go" type="button">ابحث</button>';
+      pane.querySelector("#s-go").onclick = function () {
+        var q = pane.querySelector("#s-q").value.trim(); if (!q) return;
+        say("بيدوّر…");
+        api("/functions/v1/tools", { action: "search", query: q }).then(function (r) {
+          var src = (r.sources || []).map(function (s) { return '• <a href="' + esc(s.uri) + '" target="_blank" rel="noopener">' + esc(s.title || s.uri) + "</a>"; }).join("<br>");
+          out.innerHTML = esc(r.answer || "") + (src ? '<div class="src">' + src + "</div>" : "");
+        }).catch(function (e) {
+          if (e.status === 502 && /quota/i.test(e.message || "")) say("البحث الخارجي وصل حده النهاردة، جرّب بعدين.");
+          else say("مش قادر أبحث دلوقتي: " + e.message);
+        });
+      };
+    },
+    translate: function () {
+      pane.innerHTML = '<textarea id="t-text" placeholder="النص المطلوب ترجمته"></textarea>'
+        + '<select id="t-to"><option value="en">إنجليزي</option><option value="ar">عربي</option><option value="fr">فرنسي</option><option value="es">إسباني</option></select>'
+        + '<button class="go" id="t-go" type="button">ترجم</button>';
+      pane.querySelector("#t-go").onclick = function () {
+        var tx = pane.querySelector("#t-text").value.trim(); if (!tx) return;
+        say("بيترجم…");
+        api("/functions/v1/tools", { action: "translate", text: tx, to: pane.querySelector("#t-to").value }).then(function (r) { say(r.translation || ""); }).catch(function (e) { say("فشل: " + e.message); });
+      };
+    },
+    tts: function () {
+      pane.innerHTML = '<textarea id="v-text" placeholder="النص اللي يتحوّل لصوت">أهلاً بك في نيكسا</textarea>'
+        + '<select id="v-voice"><option>Kore</option><option>Puck</option><option>Charon</option><option>Fenrir</option><option>Aoede</option></select>'
+        + '<button class="go" id="v-go" type="button">توليد الصوت</button>';
+      pane.querySelector("#v-go").onclick = function () {
+        var b = pane.querySelector("#v-go"); b.disabled = true; say("بيولّد الصوت… من 20 لـ60 ثانية.");
+        api("/functions/v1/tools", { action: "tts", text: pane.querySelector("#v-text").value.trim(), voice: pane.querySelector("#v-voice").value })
+          .then(function (r) { playPcm(r.audio, r.rate || 24000); say("الصوت جاهز — بيشتغل."); })
+          .catch(function (e) { say("فشل: " + e.message); })
+          .then(function () { b.disabled = false; });
+      };
+    },
+    stt: function () {
+      pane.innerHTML = '<input id="a-file" type="file" accept="audio/*"><button class="go" id="a-go" type="button">فرّغ الصوت</button>';
+      pane.querySelector("#a-go").onclick = function () {
+        var f = pane.querySelector("#a-file").files[0]; if (!f) { say("اختار ملف صوت الأول."); return; }
+        if (f.size > 15 * 1024 * 1024) { say("الملف أكبر من 15 ميجا."); return; }
+        say("بيفرّغ…");
+        var fr = new FileReader();
+        fr.onload = function () {
+          var b64 = String(fr.result).split(",")[1];
+          api("/functions/v1/tools", { action: "stt", audio: { data: b64, mimeType: f.type || "audio/wav" }, language: "ar" })
+            .then(function (r) { say(r.text || "(مفيش كلام متعرّف عليه)"); }).catch(function (e) { say("فشل: " + e.message); });
+        };
+        fr.readAsDataURL(f);
+      };
+    }
+  };
+
+  function playPcm(b64, rate) {
+    try {
+      var bin = atob(b64), len = bin.length, buf = new ArrayBuffer(44 + len), v = new DataView(buf);
+      function w(o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
+      w(0, "RIFF"); v.setUint32(4, 36 + len, true); w(8, "WAVEfmt ");
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      w(36, "data"); v.setUint32(40, len, true);
+      for (var i = 0; i < len; i++) v.setUint8(44 + i, bin.charCodeAt(i));
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ctx.decodeAudioData(buf, function (ab) { var s = ctx.createBufferSource(); s.buffer = ab; s.connect(ctx.destination); s.start(); });
+    } catch (e) {}
+  }
+
+  function loadMem() {
+    var host = pane.querySelector("#m-list"); if (!host) return;
+    host.innerHTML = "بيحمّل…";
+    api("/functions/v1/memory", { action: "list" }).then(function (r) {
+      var items = r.memories || [];
+      host.innerHTML = (r.summary ? '<div class="src" style="margin-bottom:10px">الملخص: ' + esc(r.summary) + "</div>" : "")
+        + (items.length ? items.map(function (m) {
+          return '<div class="row"><div>' + esc(m.content) + '</div><button data-id="' + esc(m.id) + '" type="button">حذف</button></div>';
+        }).join("") : '<div class="src">مفيش ذكريات لسه.</div>');
+      host.querySelectorAll("button[data-id]").forEach(function (b) {
+        b.onclick = function () {
+          api("/functions/v1/memory", { action: "delete", id: b.getAttribute("data-id") }).then(loadMem).catch(function (e) { say("فشل الحذف: " + e.message); });
+        };
+      });
+    }).catch(function (e) { host.innerHTML = '<div class="src">' + esc(e.message) + "</div>"; });
+  }
+
+  var current = "memory";
+  el.querySelectorAll(".tabs button").forEach(function (b) {
+    b.onclick = function () {
+      el.querySelectorAll(".tabs button").forEach(function (x) { x.classList.remove("on"); });
+      b.classList.add("on"); current = b.getAttribute("data-t"); out.textContent = ""; PANES[current]();
+    };
+  });
+  el.querySelector(".close").onclick = function () { el.classList.remove("on"); };
+  el.addEventListener("click", function (e) { if (e.target === el) el.classList.remove("on"); });
+
+  function open(tab) { el.classList.add("on"); if (tab) { var b = el.querySelector('.tabs button[data-t="' + tab + '"]'); if (b) b.click(); } else PANES[current](); }
+  window.NX_TOOLS_OPEN = open;
+
+  /* sidebar entry (added at runtime, no design file touched) */
+  function addNav() {
+    var side = document.querySelector(".side .nav");
+    if (!side || document.getElementById("nx-mem-nav")) return;
+    var a = document.createElement("a");
+    a.id = "nx-mem-nav"; a.href = "#"; a.className = "nav-item";
+    a.innerHTML = '<span>الذاكرة والأدوات</span><svg class="ic"><use href="#i-star"/></svg>';
+    a.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); open("memory"); }, true);
+    side.appendChild(a);
+  }
+  setTimeout(addNav, 800);
+  setInterval(addNav, 3000);
+})();
