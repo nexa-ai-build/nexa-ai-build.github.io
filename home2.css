@@ -29,6 +29,15 @@ main{display:flex;flex-direction:column;gap:14px;min-width:0}.home-desk .top{dis
   .home-desk{display:none}
   .home-mob{display:block}
 }
+body.nx-app-open .home-desk,body.nx-app-open .home-mob{display:none!important}
+.home-desk .errbox,.home-mob .errbox{display:none!important}
+.login-btn{display:none;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1px solid rgba(239,207,126,.45);background:rgba(239,207,126,.10);color:#EFCF7E;font-weight:600;font-size:13px;text-decoration:none}
+body.needs-login .login-btn{display:inline-flex}
+.home-mob .foot-mob{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:4px;padding:14px 0 6px;font-size:11px;color:#6d7789;letter-spacing:.02em;direction:rtl;text-align:center}
+.home-mob .foot-mob span{direction:rtl;unicode-bidi:isolate}
+.home-mob .foot-mob span[dir=ltr]{direction:ltr}
+.home-mob{padding-bottom:86px!important;min-height:100dvh}
+.home-mob .tabbar{padding-bottom:0}
 @media (min-width:1024px){
   .home-mob{display:none}
   .home-desk{display:block}
