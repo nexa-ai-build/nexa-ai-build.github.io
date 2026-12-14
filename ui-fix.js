@@ -207,6 +207,15 @@
     dedupeEmpty();
     fixChatCopy();
   }
+  function retryView(want, ms) {
+    setTimeout(function () {
+      var a = app();
+      if (!a) return;
+      if (a.getAttribute("data-nxview") !== want) return;
+      if (want === "home") showHome(); else showAccount();
+    }, ms);
+  }
+
   function clearViews() {
     var hv = document.getElementById("view-home");
     if (hv) hv.style.removeProperty("display");
@@ -251,9 +260,9 @@
       ev.stopImmediatePropagation();
       ev.stopPropagation();
       showHome();
-      setTimeout(showHome, 60);
-      setTimeout(showHome, 300);
-      setTimeout(showHome, 900);
+      retryView("home", 60);
+      retryView("home", 300);
+      retryView("home", 900);
     }, true);
   }
 
@@ -505,9 +514,9 @@
       ev.stopImmediatePropagation();
       ev.stopPropagation();
       showAccount();
-      setTimeout(showAccount, 60);
-      setTimeout(showAccount, 300);
-      setTimeout(showAccount, 900);
+      retryView("account", 60);
+      retryView("account", 300);
+      retryView("account", 900);
     }, true);
   }
 
