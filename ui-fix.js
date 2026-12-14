@@ -144,6 +144,21 @@
     });
   }
 
+  function dedupeEmpty() {
+    var mine = document.querySelector("#notif-list .nx-empty, #view-notifications .nx-empty");
+    if (!mine) return;
+    var v = document.getElementById("view-notifications") || document;
+    var els = v.querySelectorAll("div,section,article,p");
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e === mine || mine.contains(e) || e.contains(mine)) continue;
+      var t = (e.textContent || "").trim();
+      if (t === "مفيش إشعارات لسه" || t === "مفيش إشعارات لسه." ) {
+        e.style.setProperty("display", "none", "important");
+      }
+    }
+  }
+
   function hideBadges() {
     var els = document.querySelectorAll(".state, .state.on, span, i, small, em, b");
     for (var i = 0; i < els.length; i++) {
@@ -164,6 +179,7 @@
     fillEmpty("notif-list", "مفيش إشعارات", "هنبلّغك هنا أول ما يحصل حاجة في حسابك.", "ابدأ محادثة", "chat");
     fixBadge();
     fixLabels();
+    dedupeEmpty();
   }
   function clearViews() {
     var hv = document.getElementById("view-home");
@@ -354,7 +370,7 @@
       '<div class="nxa-card nxa-only-out">' +
       '<p class="nxa-v">مش مسجّل دخول. سجّل دخولك عشان تشوف بيانات حسابك ورصيدك.</p>' +
       "</div>" +
-      '<button type="button" class="nxa-btn nxa-only-in" id="nxa-login">تسجيل الدخول</button>' +
+      '<button type="button" class="nxa-btn nxa-only-out" id="nxa-login">تسجيل الدخول</button>' +
       '<button type="button" class="nxa-btn ghost nxa-only-in" id="nxa-out">خروج من الحساب</button>' +
       '<button type="button" class="nxa-btn ghost" id="nxa-settings">الإعدادات</button>' +
       "</div>";
