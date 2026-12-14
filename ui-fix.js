@@ -140,14 +140,13 @@
   }
 
   function hideBadges() {
-    var els = document.querySelectorAll("span, i, small, em, b");
+    var els = document.querySelectorAll(".state, .state.on, span, i, small, em, b");
     for (var i = 0; i < els.length; i++) {
       var e = els[i];
       if (e.children.length) continue;
       if ((e.textContent || "").trim() !== "شغال") continue;
-      var r = e.getBoundingClientRect();
-      if (r.width > 110) continue;
-      e.style.display = "none";
+      e.style.setProperty("display", "none", "important");
+      e.setAttribute("aria-hidden", "true");
     }
   }
 
@@ -461,6 +460,7 @@
     buildAccount();
     paintAccount();
     wireComposer();
+    if (!window.__nxBadgeTimer) { window.__nxBadgeTimer = setInterval(hideBadges, 1200); }
     patchAuthFetch();
     wireCard();
     wireGuest();
