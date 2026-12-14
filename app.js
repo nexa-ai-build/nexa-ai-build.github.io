@@ -894,7 +894,9 @@
       el = document.createElement("div");
       el.id = "nx-mode-bar";
       el.style.cssText = "display:none;align-items:center;gap:10px;margin:8px 12px;padding:9px 12px;border:1px solid rgba(239,207,126,.35);background:rgba(239,207,126,.08);border-radius:12px;font:13px Cairo,sans-serif;color:#EFCF7E";
-      v.insertBefore(el, v.firstChild);
+      var comp = v.querySelector(".composer");
+      if (comp && comp.parentElement) comp.parentElement.insertBefore(el, comp);
+      else v.appendChild(el);
     }
     return el;
   }
@@ -935,12 +937,10 @@
   }, true);
 
   /* ---- inject mode instruction into the server chat call ---- */
-  function installModeFetch() {
-    if (window.__nxModeFetch) return;
-    if (!window.__nxCloudShim) { setTimeout(installModeFetch, 400); return; }
-    window.__nxModeFetch = 1;
+  var modeWrapped = null;
+  function wrapOnce() {
     var prev = window.fetch.bind(window);
-    window.fetch = function (input, init) {
+    var fn = function (input, init) {
       try {
         var url = typeof input === "string" ? input : (input && input.url) || "";
         if (ACTIVE && url.indexOf("/functions/v1/chat") !== -1 && init && typeof init.body === "string") {
@@ -959,8 +959,22 @@
       } catch (e) {}
       return prev(input, init);
     };
+    fn.__nxModeWrap = 1;
+    modeWrapped = fn;
+    window.fetch = fn;
+    window.__nxModeFetch = 1;
+  }
+  function installModeFetch() {
+    if (window.fetch && window.fetch.__nxModeWrap) return;
+    wrapOnce();
   }
   installModeFetch();
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    installModeFetch();
+    if (tries > 40) clearInterval(iv);
+  }, 500);
 
   /* ---- help page ---- */
   function openHelp() {
