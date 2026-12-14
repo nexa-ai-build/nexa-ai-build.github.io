@@ -630,7 +630,7 @@
   }
 
   var orig = window.fetch;
-  window.fetch = function (input, init) {
+  var mine = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || "";
     var isStream = url.indexOf("generativelanguage.googleapis.com") !== -1 && url.indexOf(":streamGenerateContent") !== -1;
     var body = null;
@@ -664,4 +664,11 @@
       } catch (e) { return res; }
     });
   };
+  try {
+    Object.defineProperty(window, "fetch", {
+      configurable: true,
+      get: function () { return mine; },
+      set: function (f) { if (f && f !== mine) orig = f; }
+    });
+  } catch (e) { window.fetch = mine; }
 })();
