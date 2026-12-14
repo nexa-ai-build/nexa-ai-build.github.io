@@ -223,8 +223,9 @@
 
   function wireCard() {
     var c = cardEl();
-    if (!c || c.querySelector("#nxc-close")) return;
+    if (!c || c.querySelector(".nxc-close") || c.querySelector("#nxc-close")) return;
     var b = el("button", "nxc-close", "×");
+    b.id = "nxc-close";
     b.type = "button";
     b.setAttribute("aria-label", "إغلاق");
     b.onclick = function (ev) { ev.stopPropagation(); closeCard(); };
