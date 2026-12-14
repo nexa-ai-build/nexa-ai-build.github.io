@@ -56,6 +56,7 @@
     ".hero{overflow:hidden;border-radius:22px}" +
     "img.mplanet{max-width:100%}" +
     "body.nx-app-open main.main,body.nx-app-open nav.mnav,body.nx-app-open aside.side{display:none !important}" +
+    "svg.sprite{position:absolute !important;width:0 !important;height:0 !important;overflow:hidden !important}" +
     "body.nxc-open #nxc-toggle,body:has(#nxc-card.open) #nxc-toggle{visibility:hidden !important}" +
     "#nx-app[data-nxview=\"account\"] .views{display:none !important}" +
     "#nx-app[data-nxview=\"account\"] #topbar,#nx-app[data-nxview=\"tools\"] #topbar{display:flex !important}" +
@@ -456,6 +457,11 @@
       '<p class="nxa-v">مش مسجّل دخول. سجّل دخولك عشان تشوف بيانات حسابك ورصيدك.</p>' +
       "</div>" +
       '<button type="button" class="nxa-btn nxa-only-out" id="nxa-login">تسجيل الدخول</button>' +
+      '<div class="nxa-card nxa-only-in" id="nxa-recharge-box">' +
+      '<p class="nxa-k">شحن الرصيد</p>' +
+      '<p class="nxa-v" style="font-size:13px;line-height:1.8;font-weight:600">الشحن بالطلب — كلّمنا وهنضيف الرصيد على حسابك</p>' +
+      '<a class="nxa-btn" id="nxa-recharge" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:12px">اطلب شحن على واتساب</a>' +
+      "</div>" +
       '<button type="button" class="nxa-btn ghost nxa-only-in" id="nxa-out">خروج من الحساب</button>' +
       '<button type="button" class="nxa-btn ghost" id="nxa-settings">الإعدادات</button>' +
       "</div>";
@@ -495,6 +501,13 @@
     }
     var st = document.getElementById("nxa-status");
     if (st) st.textContent = u ? "متصل" : "غير متصل";
+    var rb = document.getElementById("nxa-recharge");
+    if (rb) {
+      var mail = (u && u.email) ? String(u.email) : "";
+      var txt = "عايز أشحن رصيد حسابي في NEXA AI" + (mail ? "\nالإيميل: " + mail : "");
+      var href = "https://wa.me/201025790288?text=" + encodeURIComponent(txt);
+      if (rb.getAttribute("href") !== href) rb.setAttribute("href", href);
+    }
   }
 
   function showAccount() {
