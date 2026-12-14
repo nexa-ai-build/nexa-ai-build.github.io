@@ -55,7 +55,19 @@
     "#nx-app .tab:not(.active){opacity:.72}" +
     ".hero{overflow:hidden;border-radius:22px}" +
     "img.mplanet{max-width:100%}" +
-    "#chat-input{width:100%;box-sizing:border-box;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;resize:none;overflow-y:hidden;line-height:1.5}" +
+    "body.nx-app-open main.main,body.nx-app-open nav.mnav,body.nx-app-open aside.side{display:none !important}" +
+    "body.nxc-open #nxc-toggle{visibility:hidden !important}" +
+    "#nx-app[data-nxview=\"account\"] .views{display:none !important}" +
+    "#nx-app[data-nxview=\"account\"] #topbar,#nx-app[data-nxview=\"tools\"] #topbar{display:flex !important}" +
+    "#nx-app[data-nxview=\"tools\"] .views{display:none !important}" +
+    "#nx-tools-screen{display:none}" +
+    "#nx-app[data-nxview=\"tools\"] #nx-tools-screen{display:block !important}" +
+    "#nx-tools-screen .nxt-wrap{max-width:360px;margin:0 auto;padding:16px 14px 110px}" +
+    "#nx-tools-screen .nxt-h{font:700 20px/1.4 Cairo,sans-serif;color:#F8F1E3;margin:6px 0 14px}" +
+    "#nx-tools-screen .nxt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}" +
+    "#nx-tools-screen .nxt-item{border:1px solid rgba(239,207,126,.3);background:rgba(255,255,255,.03);border-radius:14px;padding:14px 12px;color:#F8F1E3;font:600 13px/1.4 Cairo,sans-serif;text-align:center;cursor:pointer}" +
+    ".hero img.mplanet{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;object-fit:cover !important}" +
+    "#chat-input{min-height:44px;width:100%;box-sizing:border-box;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;resize:none;overflow-y:hidden;line-height:1.5}" +
     "@media (max-width:820px){#nx-app[data-nxview=\"chat\"] #view-chat{height:100% !important;min-height:0 !important}#view-chat .thread{overflow-y:auto !important}}";
   var st = document.createElement("style");
   st.id = "nx-ui-fix";
@@ -64,7 +76,7 @@
 
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function app() { return document.getElementById("nx-app"); }
-  function go(view) { var a = app(); if (!a) return; a.removeAttribute("hidden"); a.setAttribute("data-nxview", view); window.scrollTo(0, 0); }
+  function go(view) { var a = app(); if (!a) return; a.removeAttribute("hidden"); a.setAttribute("data-nxview", view); window.scrollTo(0, 0); markAppOpen(); }
 
   /* ---- home view ---- */
   var home = null;
@@ -153,6 +165,25 @@
     });
   }
 
+  function fixOutOfCredits() {
+    var v = document.getElementById("view-chat");
+    if (!v) return;
+    var leaves = v.querySelectorAll("p, div, span");
+    for (var i = 0; i < leaves.length; i++) {
+      var e = leaves[i];
+      if (e.children.length) continue;
+      var t = (e.textContent || "").trim();
+      if (t.indexOf("الرصيد خلص") === -1) continue;
+      var host = e.parentNode;
+      if (!host || host.querySelector(".nx-plans-btn")) continue;
+      var b = el("button", "nx-plans-btn", "شوف الباقات");
+      b.type = "button";
+      b.style.cssText = "display:block;margin:10px auto 0;border:1px solid #EFCF7E;background:transparent;color:#EFCF7E;font:700 13px/1 Cairo,sans-serif;padding:11px 18px;border-radius:12px;cursor:pointer";
+      b.onclick = function () { showAccount(); };
+      host.appendChild(b);
+    }
+  }
+
   function fixChatCopy() {
     var v = document.getElementById("view-chat");
     if (!v) return;
@@ -210,6 +241,12 @@
     dedupeEmpty();
     fixChatCopy();
   }
+  function markAppOpen() {
+    var a = app();
+    var open = !!(a && !a.hidden && a.getAttribute("data-nxview"));
+    document.body.classList.toggle("nx-app-open", open);
+  }
+
   function retryView(want, ms) {
     setTimeout(function () {
       var a = app();
@@ -240,6 +277,7 @@
     a.hidden = false;
     a.removeAttribute("hidden");
     a.setAttribute("data-nxview", "home");
+    markAppOpen();
     var h = document.getElementById("view-home");
     if (h) { h.style.setProperty("display", "block", "important"); h.removeAttribute("hidden"); }
     var tabs = document.querySelectorAll(".tab");
@@ -439,10 +477,13 @@
       var m = ptext.match(/\d+/);
       var planM = ptext.split("·")[1];
       var plan = planM ? planM.trim() : "";
-      if (!u) c.textContent = "غير متاح";
-      else if (m) c.textContent = m[0] + " كريديت" + (plan ? " · " + plan : "");
-      else if (u.credits != null) c.textContent = u.credits + " كريديت";
-      else c.textContent = "غير متاح";
+      if (ptext) {
+        c.textContent = ptext.replace(/^\s*الرصيد\s*:?\s*/, "").trim();
+      } else if (u && u.credits != null) {
+        c.textContent = u.credits + " · free";
+      } else {
+        c.textContent = "—";
+      }
     }
     var st = document.getElementById("nxa-status");
     if (st) st.textContent = u ? "متصل" : "غير متصل";
@@ -456,6 +497,7 @@
     a.hidden = false;
     a.removeAttribute("hidden");
     a.setAttribute("data-nxview", "account");
+    markAppOpen();
     var v = document.getElementById("nx-account");
     if (v) { v.style.setProperty("display", "block", "important"); v.removeAttribute("hidden"); }
     var tabs = document.querySelectorAll(".tab");
@@ -476,7 +518,8 @@
     if (!a || !window.MutationObserver) return;
     new MutationObserver(function () {
       var v = a.getAttribute("data-nxview");
-      var tabViews = { home: 1, library: 1, notifications: 1, dashboard: 1, account: 1 };
+      markAppOpen();
+      var tabViews = { home: 1, library: 1, notifications: 1, dashboard: 1, account: 1, tools: 1 };
       if (!tabViews[v]) {
         var all = document.querySelectorAll(".tab");
         for (var ti = 0; ti < all.length; ti++) {
@@ -584,12 +627,57 @@
     }, true);
   }
 
+  var TOOLS_LIST = [["chat", "محادثة ذكية"], ["agent", "وكيل ذكي"], ["studio", "إنشاء صورة"], ["videogen", "إنشاء فيديو"], ["voice", "تحويل نص لصوت"], ["pdf", "قراءة PDF"], ["translate", "ترجمة"], ["write", "كتابة"], ["code", "برمجة"], ["search", "بحث"], ["library", "المكتبة"], ["social", "تواصل اجتماعي"]];
+
+  function openTool(nx) {
+    if (CARD_VIEW[nx]) { go(CARD_VIEW[nx]); return; }
+    go("chat");
+    var m = CARD_MODE[nx];
+    if (m && window.__nxSetMode) { try { window.__nxSetMode(m); } catch (e) {} }
+    setTimeout(function () { if (m && window.__nxSetMode) { try { window.__nxSetMode(m); } catch (e) {} } }, 300);
+  }
+
+  function buildTools() {
+    var a = app();
+    if (!a || document.getElementById("nx-tools-screen")) return;
+    var host = a.querySelector(".app") || a;
+    var v = el("div", "view");
+    v.id = "nx-tools-screen";
+    v.innerHTML = '<div class="nxt-wrap"><h2 class="nxt-h">الأدوات</h2><div class="nxt-grid" id="nxt-grid"></div></div>';
+    host.appendChild(v);
+    var g = v.querySelector("#nxt-grid");
+    for (var i = 0; i < TOOLS_LIST.length; i++) {
+      (function (nx, label) {
+        var b = el("button", "nxt-item", label);
+        b.type = "button";
+        b.onclick = function () { openTool(nx); };
+        g.appendChild(b);
+      })(TOOLS_LIST[i][0], TOOLS_LIST[i][1]);
+    }
+  }
+
+  function showTools() {
+    buildTools();
+    var a = app();
+    if (!a) return;
+    clearViews();
+    a.hidden = false;
+    a.removeAttribute("hidden");
+    a.setAttribute("data-nxview", "tools");
+    var v = document.getElementById("nx-tools-screen");
+    if (v) { v.style.setProperty("display", "block", "important"); v.removeAttribute("hidden"); }
+    markAppOpen();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  window.__nxShowTools = showTools;
+
   function openFromUrl() {
     var m = (location.search || "").match(/[?&]open=([a-z]+)/);
     if (!m) return;
     var v = m[1];
     if (v === "account") { showAccount(); return; }
-    var ok = { home: 1, library: 1, notifications: 1, dashboard: 1, chat: 1, agent: 1, studio: 1, video: 1 };
+    if (v === "tools") { showTools(); return; }
+    var ok = { home: 1, library: 1, notifications: 1, dashboard: 1, chat: 1, agent: 1, studio: 1, video: 1, tools: 1 };
     if (!ok[v]) return;
     var a = app();
     if (!a) return;
@@ -635,7 +723,7 @@
     openFromUrl();
     setTimeout(openFromUrl, 500);
     setTimeout(openFromUrl, 1500);
-    if (!window.__nxBadgeTimer) { window.__nxBadgeTimer = setInterval(function () { hideBadges(); fixChatCopy(); }, 1200); }
+    if (!window.__nxBadgeTimer) { window.__nxBadgeTimer = setInterval(function () { hideBadges(); fixChatCopy(); fixOutOfCredits(); var ci = document.getElementById("chat-input"); if (ci && ci.tagName === "TEXTAREA") growTa(ci); }, 1200); }
     patchAuthFetch();
     wireCard();
     wireGuest();
