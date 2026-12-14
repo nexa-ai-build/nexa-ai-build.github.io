@@ -520,21 +520,31 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 <script src="bridge.js?v=13"></script>
 <script src="nexa-cloud.js?v=13" defer></script>
-<script>try{if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});}if(window.caches&&caches.keys){caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})});}}catch(e){}</script><script>
+<script>try{if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});}if(window.caches&&caches.keys){caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})});}}catch(e){}</script><style id="nx-view-force">
+#nx-app[data-nxview] .view{display:none !important}
+#nx-app[data-nxview="chat"] #view-chat,
+#nx-app[data-nxview="library"] #view-library,
+#nx-app[data-nxview="notifications"] #view-notifications,
+#nx-app[data-nxview="dashboard"] #view-dashboard,
+#nx-app[data-nxview="agent"] #view-agent,
+#nx-app[data-nxview="video"] #view-video,
+#nx-app[data-nxview="studio"] #view-studio{display:block !important}
+#nx-app[data-nxview="chat"] #view-chat{display:flex !important}
+</style>
+<script>
 (function(){
   function $(s,r){return (r||document).querySelector(s);}
   function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
   function app(){return document.getElementById('nx-app');}
   function isOpen(){var a=app();return !!a&&!a.hasAttribute('hidden');}
-  function openApp(){var a=app();if(a&&a.hasAttribute('hidden'))a.removeAttribute('hidden');}
-  function closeApp(){var a=app();if(a)a.setAttribute('hidden','');}
+  function openApp(){var a=app();if(!a)return;if(a.hasAttribute('hidden')){var c=document.querySelector('[data-nx=chat]');if(c){c.click();}else{a.removeAttribute('hidden');}}}
+  function closeApp(){var a=app();if(a){a.removeAttribute('data-nxview');a.setAttribute('hidden','');}}
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
   var MAP={home:'home',chat:'chat',library:'library',account:'dashboard',bell:'notifications'};
   var NXMAP={chat:'chat',agent:'agent',studio:'studio',videogen:'video',library:'library'};
-  var desired=null;
   function renderList(id,key,empty,icon){
     var v=document.getElementById(id);if(!v)return;
     var host=v.querySelector('[data-nx-list]');
@@ -547,10 +557,11 @@
     }).join('');
   }
   function apply(name){
-    desired=name;
-    $$('#nx-app .view').forEach(function(x){x.classList.toggle('is-active',x.getAttribute('data-view')===name);});
+    var a=app();if(!a)return;
+    if(name==='home'){a.removeAttribute('data-nxview');}
+    else{a.setAttribute('data-nxview',name);}
     $$('#nx-app .tab').forEach(function(b){b.classList.toggle('is-active',b.getAttribute('data-tab')===name);});
-    $$('.mnav a[data-m]').forEach(function(a){a.classList.toggle('on',(MAP[a.getAttribute('data-m')]||'chat')===name);});
+    $$('.mnav a[data-m]').forEach(function(x){x.classList.toggle('on',(MAP[x.getAttribute('data-m')]||'chat')===name);});
     var tb=document.getElementById('topbar');if(tb)tb.style.display=(name==='home')?'':'none';
     if(name==='library')renderList('view-library','nexa.library','لسه مفيش حاجة محفوظة.','i-star');
     if(name==='notifications')renderList('view-notifications','nexa.notifs','مفيش إشعارات لسه.','i-bell');
@@ -563,7 +574,7 @@
       if(!isOpen())return;
       apply(name);
       n++;
-      if(n<14)setTimeout(pump,200);
+      if(n<12)setTimeout(pump,250);
     })();
   }
   function bindMnav(){
@@ -584,11 +595,11 @@
     if(chip){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
       openApp();go('chat');
       var txt=(chip.textContent||'').trim();
-      setTimeout(function(){var i=document.getElementById('chat-input');if(i){i.value=txt;i.focus();}},300);
+      setTimeout(function(){var i=document.getElementById('chat-input');if(i){i.value=txt;i.focus();}},350);
       return;
     }
     var card=ev.target&&ev.target.closest?ev.target.closest('[data-nx]'):null;
-    if(card){var target=NXMAP[card.getAttribute('data-nx')];if(target){setTimeout(function(){openApp();go(target);},140);}}
+    if(card){var target=NXMAP[card.getAttribute('data-nx')];if(target){setTimeout(function(){go(target);},160);}}
   },true);
   function boot(){bindMnav();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
