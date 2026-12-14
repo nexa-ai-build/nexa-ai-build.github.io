@@ -15,6 +15,7 @@
     "#nx-home .nxh-tile{border:1px solid rgba(239,207,126,.28);background:rgba(255,255,255,.03);border-radius:14px;padding:13px 12px;color:#F8F1E3;font:600 13px/1.4 Cairo,sans-serif;text-align:right;display:flex;align-items:center;gap:8px}" +
     "#nx-home .nxh-h{font:700 14px/1 Cairo,sans-serif;color:#EFCF7E;margin:0 0 10px}" +
     "#nx-home .nxh-item{display:flex;align-items:center;gap:8px;width:100%;text-align:right;border:1px solid rgba(239,207,126,.18);background:rgba(255,255,255,.02);border-radius:12px;padding:11px 12px;margin:0 0 8px;color:#EDE6D6;font:500 13px/1.4 Cairo,sans-serif}" +
+    "#nx-app .nx-empty .nx-empty-btn{display:inline-block;margin-top:10px;border:1px solid #EFCF7E;background:linear-gradient(180deg,#EFCF7E,#c9a44e);color:#1a1408;font:700 13px/1 Cairo,sans-serif;padding:11px 18px;border-radius:12px;text-decoration:none}" +
     "#nx-home .nxh-empty{font:400 13px/1.7 Cairo,sans-serif;color:#9d968a;border:1px dashed rgba(239,207,126,.22);border-radius:12px;padding:14px}" +
     ".nx-empty{padding:26px 16px;text-align:center;color:#bdb6a6;font:400 14px/1.8 Cairo,sans-serif}" +
     ".nx-empty b{display:block;color:#F8F1E3;font:700 16px/1.6 Cairo,sans-serif;margin-bottom:6px}" +
@@ -81,8 +82,9 @@
     d.appendChild(el("b", null, title));
     d.appendChild(document.createTextNode(sub));
     if (btn) {
-      var b = el("button", null, btn);
-      b.onclick = fn;
+      var b = el("a", "nx-empty-btn", btn);
+      b.href = "#";
+      b.onclick = function (ev) { if (ev) ev.preventDefault(); fn(); return false; };
       d.appendChild(b);
     }
     return d;
@@ -124,8 +126,30 @@
     fixBadge();
     fixLabels();
   }
+  function showHome() {
+    var app = document.getElementById("nx-app");
+    if (!app) return;
+    app.removeAttribute("data-nxview");
+    window.scrollTo(0, 0);
+  }
+
+  function bindHomeTab() {
+    document.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== document.body) {
+        var txt = (t.textContent || "").trim();
+        if (txt === "الرئيسية") {
+          var box = t.closest("nav, .tabbar, .tab-bar, footer");
+          if (box) { ev.preventDefault(); showHome(); return; }
+        }
+        t = t.parentElement;
+      }
+    }, true);
+  }
+
   function boot() {
     buildHome();
+    bindHomeTab();
     tick();
     setInterval(tick, 1200);
   }
