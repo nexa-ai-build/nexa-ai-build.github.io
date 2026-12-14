@@ -35,7 +35,7 @@
     "#nx-account .nxa-h{font:700 20px/1.4 Cairo,sans-serif;color:#F8F1E3;margin:6px 0 14px}" +
     "#nx-account .nxa-card{border:1px solid rgba(239,207,126,.28);background:rgba(255,255,255,.03);border-radius:16px;padding:16px;margin:0 0 12px}" +
     "#nx-account .nxa-k{font:500 12px/1.6 Cairo,sans-serif;color:#9d968a;margin:0 0 4px}" +
-    "#nx-account .nxa-v{font:700 15px/1.6 Cairo,sans-serif;color:#F8F1E3;margin:0 0 12px;word-break:break-all}" +
+    "#nx-account .nxa-v{font-family:inherit;font-weight:700;font-size:15px;line-height:1.6;color:#F8F1E3;margin:0 0 12px;word-break:normal;direction:rtl;unicode-bidi:plaintext}" +
     "#nx-account .nxa-v:last-child{margin-bottom:0}" +
     "#nx-account .nxa-btn{display:block;width:100%;box-sizing:border-box;text-align:center;border:1px solid #EFCF7E;background:linear-gradient(180deg,#EFCF7E,#c9a44e);color:#1a1408;font:700 14px/1 Cairo,sans-serif;padding:14px 12px;border-radius:14px;margin:0 0 10px;cursor:pointer}" +
     "#nx-account .nxa-btn.ghost{background:transparent;color:#EFCF7E}" +
@@ -356,7 +356,8 @@
       '<button type="button" class="nxa-btn ghost nxa-only-in" id="nxa-out">خروج من الحساب</button>' +
       '<button type="button" class="nxa-btn ghost" id="nxa-settings">الإعدادات</button>' +
       "</div>";
-    a.appendChild(v);
+    var host = a.querySelector(".app") || a;
+    host.appendChild(v);
     var b;
     b = v.querySelector("#nxa-login");
     if (b) b.onclick = function () { openCard(); };
@@ -373,9 +374,9 @@
     var u = (window.NexaCloud && window.NexaCloud.user) || null;
     document.body.classList.toggle("nxc-signed", !!u);
     var e = document.getElementById("nxa-email");
-    if (e) e.textContent = u ? (u.email || "—") : "—";
+    if (e) e.textContent = u ? (u.email || "غير متاح") : "غير متاح";
     var c = document.getElementById("nxa-credits");
-    if (c) c.textContent = u ? (u.credits != null ? String(u.credits) : "—") : "—";
+    if (c) c.textContent = u ? (u.credits != null ? String(u.credits) : "غير متاح") : "غير متاح";
     var st = document.getElementById("nxa-status");
     if (st) st.textContent = u ? "متصل" : "غير متصل";
   }
