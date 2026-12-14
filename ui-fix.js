@@ -151,6 +151,25 @@
     });
   }
 
+  function fixChatCopy() {
+    var v = document.getElementById("view-chat");
+    if (!v) return;
+    var els = v.querySelectorAll("p, div, span, small, em, i, b");
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.children.length) continue;
+      var t = (e.textContent || "").trim();
+      if (!t) continue;
+      if (/المفتاح على السيرفر|المقترح لازم|متسجل في الإعدادات|مفتاح/.test(t)) {
+        e.style.setProperty("display", "none", "important");
+        continue;
+      }
+      if (/^(ابدأ بسؤال|ابعت سؤال|اكتب سؤال)/.test(t)) {
+        e.textContent = "اكتب سؤالك وابعت، أو ارفق صورة أو ملف PDF.";
+      }
+    }
+  }
+
   function dedupeEmpty() {
     var mine = document.querySelector("#notif-list .nx-empty, #view-notifications .nx-empty");
     if (!mine) return;
@@ -187,6 +206,7 @@
     fixBadge();
     fixLabels();
     dedupeEmpty();
+    fixChatCopy();
   }
   function clearViews() {
     var hv = document.getElementById("view-home");
@@ -445,6 +465,15 @@
     if (!a || !window.MutationObserver) return;
     new MutationObserver(function () {
       var v = a.getAttribute("data-nxview");
+      var tabViews = { home: 1, library: 1, notifications: 1, dashboard: 1, account: 1 };
+      if (!tabViews[v]) {
+        var all = document.querySelectorAll(".tab");
+        for (var ti = 0; ti < all.length; ti++) {
+          all[ti].classList.remove("active");
+          all[ti].classList.remove("is-active");
+          all[ti].removeAttribute("aria-selected");
+        }
+      }
       if (v === "home" || v === "account") return;
       var hv = document.getElementById("view-home");
       if (hv && hv.style.getPropertyValue("display")) hv.style.removeProperty("display");
@@ -531,9 +560,12 @@
     a.hidden = false;
     a.removeAttribute("hidden");
     a.setAttribute("data-nxview", v);
+    var tabViews2 = { home: 1, library: 1, notifications: 1, dashboard: 1 };
     var tabs = document.querySelectorAll(".tab");
     for (var i = 0; i < tabs.length; i++) {
-      tabs[i].classList.toggle("active", tabs[i].getAttribute("data-tab") === v);
+      var on = tabViews2[v] ? tabs[i].getAttribute("data-tab") === v : false;
+      tabs[i].classList.toggle("active", on);
+      if (!on) tabs[i].classList.remove("is-active");
     }
   }
 
