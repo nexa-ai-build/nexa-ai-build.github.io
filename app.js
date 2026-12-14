@@ -1408,3 +1408,124 @@
     }, 40);
   }, true);
 })();
+
+
+/* ===== NEXA free fallbacks: pollinations images + browser speech ===== */
+(function () {
+  "use strict";
+  if (window.__nxFree) return;
+  window.__nxFree = 1;
+
+  function toast(t) { var el = document.getElementById("toast"); if (!el) return; el.textContent = t; el.classList.add("show"); clearTimeout(el.__nxT); el.__nxT = setTimeout(function () { el.classList.remove("show"); }, 3200); }
+
+  /* ---------- images via pollinations (free, no key) ---------- */
+  function genImage(prompt) {
+    var url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=1024&height=1024&nologo=true&seed=" + Math.floor(Math.random() * 999999);
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error("image_" + r.status);
+      return r.blob();
+    }).then(function (b) { return URL.createObjectURL(b); });
+  }
+
+  document.addEventListener("submit", function (ev) {
+    var f = ev.target;
+    if (!f || f.id !== "studio-form") return;
+    var inp = document.getElementById("studio-prompt");
+    var prompt = inp ? String(inp.value || "").trim() : "";
+    if (!prompt) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    var out = document.getElementById("studio-out");
+    if (out) out.innerHTML = '<div class="card"><b>جاري إنشاء الصورة…</b><p>الصور بتاخد من 10 لـ30 ثانية.</p></div>';
+    genImage(prompt).then(function (src) {
+      if (!out) return;
+      out.innerHTML = "";
+      var card = document.createElement("div");
+      card.className = "card";
+      var img = document.createElement("img");
+      img.src = src;
+      img.alt = prompt;
+      img.style.cssText = "display:block;max-width:100%;border-radius:12px";
+      card.appendChild(img);
+      var row = document.createElement("div");
+      row.className = "btn-row";
+      var a = document.createElement("a");
+      a.className = "link-btn";
+      a.href = src;
+      a.download = "nexa-" + Date.now() + ".jpg";
+      a.textContent = "تنزيل الصورة";
+      row.appendChild(a);
+      card.appendChild(row);
+      out.appendChild(card);
+      toast("تم إنشاء الصورة");
+    }).catch(function (e) {
+      if (out) out.innerHTML = '<div class="card"><b>تعذر إنشاء الصورة</b><p>' + String(e && e.message).slice(0, 80) + "</p></div>";
+    });
+  }, true);
+
+  /* ---------- speech: speak + transcribe in the browser ---------- */
+  var lastSpoken = null;
+  function speak(text) {
+    if (!window.speechSynthesis) { toast("النطق مش مدعوم في المتصفح ده."); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    var vs = window.speechSynthesis.getVoices() || [];
+    var ar = vs.filter(function (v) { return /ar/i.test(v.lang); })[0];
+    if (ar) u.voice = ar;
+    u.lang = ar ? ar.lang : "ar-EG";
+    u.rate = 1;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+  function lastBotText() {
+    var bots = document.querySelectorAll("#thread .msg.bot");
+    if (!bots.length) return "";
+    return (bots[bots.length - 1].innerText || "").replace(/\s+/g, " ").trim().slice(0, 900);
+  }
+
+  function addVoiceControls() {
+    var bar = document.getElementById("nx-mode-bar");
+    if (!bar || bar.style.display === "none") return;
+    if (bar.getAttribute("data-mode") !== "الصوت") return;
+    if (document.getElementById("nx-speak")) return;
+    var b1 = document.createElement("button");
+    b1.type = "button"; b1.id = "nx-speak";
+    b1.textContent = "🔊 اسمع الرد";
+    b1.style.cssText = "background:#EFCF7E;color:#111;border:0;border-radius:9px;padding:6px 10px;font:12px Cairo,sans-serif;font-weight:700;cursor:pointer";
+    b1.addEventListener("click", function () {
+      var t = lastBotText();
+      if (!t) { toast("مفيش رد أسمعه لسه."); return; }
+      speak(t);
+    });
+    var b2 = document.createElement("button");
+    b2.type = "button"; b2.id = "nx-mic";
+    b2.textContent = "🎙️ فرّغ كلامي";
+    b2.style.cssText = "background:transparent;color:#EFCF7E;border:1px solid rgba(239,207,126,.45);border-radius:9px;padding:6px 10px;font:12px Cairo,sans-serif;cursor:pointer";
+    b2.addEventListener("click", function () {
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast("التفريغ الصوتي مش مدعوم في المتصفح ده."); return; }
+      var rec = new SR();
+      rec.lang = "ar-EG";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      b2.textContent = "… بسمع";
+      rec.onresult = function (e) {
+        var t = e.results[0][0].transcript || "";
+        var ci = document.getElementById("chat-input");
+        if (ci && t) { ci.value = t; ci.dispatchEvent(new Event("input", { bubbles: true })); }
+        b2.textContent = "🎙️ فرّغ كلامي";
+      };
+      rec.onerror = function () { b2.textContent = "🎙️ فرّغ كلامي"; toast("مقدرتش أسمع. اسمح بالميكروفون وجرب تاني."); };
+      rec.onend = function () { b2.textContent = "🎙️ فرّغ كلامي"; };
+      rec.start();
+    });
+    bar.appendChild(b1);
+    bar.appendChild(b2);
+  }
+
+  setInterval(function () {
+    var bar = document.getElementById("nx-mode-bar");
+    if (!bar) return;
+    if (window.__nxModeNow && window.__nxModeNow() === "الصوت") { bar.setAttribute("data-mode", "الصوت"); addVoiceControls(); }
+    else bar.removeAttribute("data-mode");
+  }, 900);
+})();
