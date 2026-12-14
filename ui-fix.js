@@ -546,6 +546,32 @@
     }, true);
   }
 
+  var CARD_VIEW = { chat: "chat", agent: "agent", studio: "studio", videogen: "video", library: "library" };
+  var CARD_MODE = { voice: "الصوت", pdf: "PDF", translate: "الترجمة", write: "الكتابة", code: "البرمجة", search: "البحث", social: "التواصل الاجتماعي" };
+
+  function bindLandingCards() {
+    if (window.__nxCards2) return;
+    window.__nxCards2 = 1;
+    window.addEventListener("click", function (ev) {
+      var el = ev.target;
+      var c = el && el.closest ? el.closest("article.sect[data-nx]") : null;
+      if (!c) return;
+      var nx = c.getAttribute("data-nx");
+      if (!CARD_VIEW[nx] && !CARD_MODE[nx]) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      ev.stopPropagation();
+      if (CARD_VIEW[nx]) { go(CARD_VIEW[nx]); return; }
+      go("chat");
+      var m = CARD_MODE[nx];
+      if (m) {
+        if (window.__nxSetMode) { try { window.__nxSetMode(m); } catch (e) {} }
+        setTimeout(function () { if (window.__nxSetMode) { try { window.__nxSetMode(m); } catch (e) {} } }, 250);
+        setTimeout(function () { if (window.__nxSetMode) { try { window.__nxSetMode(m); } catch (e) {} } }, 800);
+      }
+    }, true);
+  }
+
   function openFromUrl() {
     var m = (location.search || "").match(/[?&]open=([a-z]+)/);
     if (!m) return;
@@ -593,6 +619,7 @@
     buildAccount();
     paintAccount();
     wireComposer();
+    bindLandingCards();
     openFromUrl();
     setTimeout(openFromUrl, 500);
     setTimeout(openFromUrl, 1500);
