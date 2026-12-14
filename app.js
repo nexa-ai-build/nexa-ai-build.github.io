@@ -630,7 +630,10 @@
   }
 
   var orig = window.fetch;
+  var NATIVE = window.fetch;
+  var busy = false;
   var mine = function (input, init) {
+    if (busy) return NATIVE.call(window, input, init);
     var url = typeof input === "string" ? input : (input && input.url) || "";
     var isStream = url.indexOf("generativelanguage.googleapis.com") !== -1 && url.indexOf(":streamGenerateContent") !== -1;
     var body = null;
@@ -653,7 +656,9 @@
         init = Object.assign({}, init, { body: JSON.stringify(body) });
       } else { body = null; }
     }
-    var p = orig.call(window, input, init);
+    var p;
+    busy = true;
+    try { p = orig.call(window, input, init); } finally { busy = false; }
     if (!body) return p;
     return p.then(function (res) {
       try {
@@ -668,7 +673,7 @@
     Object.defineProperty(window, "fetch", {
       configurable: true,
       get: function () { return mine; },
-      set: function (f) { if (f && f !== mine) orig = f; }
+      set: function (f) { if (f && f !== mine && f !== orig) { orig = f; } }
     });
   } catch (e) { window.fetch = mine; }
 })();
