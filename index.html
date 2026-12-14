@@ -93,7 +93,7 @@
   <main>
     <header class="top hdr">
       <div class="user who"><span class="avatar">•</span><div><div class="nm">…</div><span class="role">…</span></div></div>
-      <div class="top-r">
+      <div class="top-r"><a class="login-btn" href="/login">تسجيل الدخول</a>
         <div class="pill pts"><span>رصيدك</span><b>—</b><span>طلب</span><i></i></div>
         <button class="bell" type="button" data-nx="notifications" aria-label="الإشعارات">🔔</button>
         <button class="lang" id="lang-toggle" type="button">🌐 <span id="lang-label">العربية</span></button>
@@ -166,7 +166,7 @@
     <a class="tab" href="#" data-nx="notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>الإشعارات</a>
     <a class="tab" href="#" data-nx="dashboard"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>المساعدة</a>
   </div>
-  <div class="foot" dir="rtl"><bdi>NEXA AI</bdi> <span>·</span> مستقبلك يبدأ مع <bdi>NEXA</bdi></div>
+  <div class="foot-mob"><span dir="ltr">NEXA AI</span><span>مستقبلك يبدأ مع نيكسا</span></div>
 </nav></div>
 <div class="bluevig"></div>
 <script>
@@ -521,6 +521,6 @@
 <script src="app.js?v=14"></script>
 <script src="bridge.js?v=14"></script>
 <script src="nexa-cloud.js?v=14" defer></script>
-<script>(function(){var a=document.getElementById("nx-app");if(!a)return;function s(){var o=!a.hidden;document.body.classList.toggle("nx-app-open",o);if(o&&!document.getElementById("nx-app-css")){var l=document.createElement("link");l.id="nx-app-css";l.rel="stylesheet";l.href="/css/app.css";document.head.appendChild(l);}}try{new MutationObserver(s).observe(a,{attributes:true,attributeFilter:["hidden"]});}catch(e){}s();})();</script>
+<script>(function(){var a=document.getElementById("nx-app");if(!a)return;function s(){var o=!a.hidden;document.body.classList.toggle("nx-app-open",o);if(o&&!document.getElementById("nx-app-css")){var l=document.createElement("link");l.id="nx-app-css";l.rel="stylesheet";l.href="/css/app.css";document.head.appendChild(l);}}try{new MutationObserver(s).observe(a,{attributes:true,attributeFilter:["hidden"]});}catch(e){}s();function L(){document.body.classList.toggle("needs-login",!!document.querySelector(".errbox"));}setInterval(L,900);L();})();</script>
 </body>
 </html>
