@@ -323,3 +323,65 @@
     document.head.appendChild(st);
   } catch (e) {}
 })();
+
+/* ===== mobile chat layout v2: composer always visible, thread scrolls ===== */
+(function () {
+  var CSS = [
+    '#nx-app.nx-chatmode{overflow:hidden;height:100dvh}',
+    '#nx-app.nx-chatmode .app{height:100dvh;min-height:0;padding-bottom:0;display:flex;flex-direction:column;overflow:hidden}',
+    '#nx-app.nx-chatmode .topbar{flex:0 0 auto}',
+    '#nx-app.nx-chatmode .views{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}',
+    '#nx-app.nx-chatmode #view-chat{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;padding:0 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 12px)}',
+    '#nx-app.nx-chatmode #view-chat .chat-head{position:relative;top:auto;flex:0 0 auto}',
+    '#nx-app.nx-chatmode #view-chat .thread{flex:1 1 auto;min-height:0 !important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
+    '#nx-app.nx-chatmode #view-chat .composer,#nx-app.nx-chatmode #chatbar{position:relative;bottom:auto;flex:0 0 auto;z-index:6}'
+  ].join('');
+  function addCss() {
+    if (document.getElementById('nx-chatmode-css')) return;
+    var st = document.createElement('style');
+    st.id = 'nx-chatmode-css';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+  function appEl() { return document.getElementById('nx-app'); }
+  function viewEl() { return document.getElementById('view-chat'); }
+  function threadEl() { var v = viewEl(); return v ? (v.querySelector('.thread') || v.querySelector('#thread')) : null; }
+  function toBottom() { var t = threadEl(); if (t) t.scrollTop = t.scrollHeight; }
+  function composerEl() {
+    var v = viewEl();
+    if (!v) return null;
+    return v.querySelector('.composer') || document.getElementById('chatbar');
+  }
+  function sync() {
+    addCss();
+    var a = appEl(), v = viewEl();
+    if (!a || !v) return;
+    var on = v.classList.contains('is-active');
+    if (on !== a.classList.contains('nx-chatmode')) a.classList.toggle('nx-chatmode', on);
+    if (on) { toBottom(); setTimeout(toBottom, 80); setTimeout(toBottom, 300); }
+  }
+  function start() {
+    addCss(); sync();
+    var v = viewEl();
+    if (v) new MutationObserver(sync).observe(v, { attributes: true, attributeFilter: ['class'] });
+    var t = threadEl();
+    if (t) new MutationObserver(function () {
+      if (t.scrollHeight - t.scrollTop - t.clientHeight < 160) toBottom();
+    }).observe(t, { childList: true, subtree: true });
+    document.addEventListener('click', function () { setTimeout(sync, 60); }, true);
+    document.addEventListener('focusin', function (e) {
+      var c = composerEl();
+      if (!c || !e.target || !c.contains(e.target)) return;
+      setTimeout(function () {
+        try { c.scrollIntoView({ block: 'end', behavior: 'smooth' }); } catch (x) { c.scrollIntoView(false); }
+        toBottom();
+      }, 320);
+    }, true);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', function () {
+      var a = appEl();
+      if (a && a.classList.contains('nx-chatmode')) { var c = composerEl(); if (c) { try { c.scrollIntoView({ block: 'end' }); } catch (x) {} } toBottom(); }
+    });
+    window.addEventListener('resize', sync);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
