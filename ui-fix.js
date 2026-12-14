@@ -512,6 +512,25 @@
     }, true);
   }
 
+  function openFromUrl() {
+    var m = (location.search || "").match(/[?&]open=([a-z]+)/);
+    if (!m) return;
+    var v = m[1];
+    if (v === "account") { showAccount(); return; }
+    var ok = { home: 1, library: 1, notifications: 1, dashboard: 1, chat: 1, agent: 1, studio: 1, video: 1 };
+    if (!ok[v]) return;
+    var a = app();
+    if (!a) return;
+    clearViews();
+    a.hidden = false;
+    a.removeAttribute("hidden");
+    a.setAttribute("data-nxview", v);
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle("active", tabs[i].getAttribute("data-tab") === v);
+    }
+  }
+
   function boot() {
     buildHome();
     bindHomeTab();
@@ -537,6 +556,9 @@
     buildAccount();
     paintAccount();
     wireComposer();
+    openFromUrl();
+    setTimeout(openFromUrl, 500);
+    setTimeout(openFromUrl, 1500);
     if (!window.__nxBadgeTimer) { window.__nxBadgeTimer = setInterval(hideBadges, 1200); }
     patchAuthFetch();
     wireCard();
