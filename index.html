@@ -566,12 +566,14 @@
     if(name==='library')renderList('view-library','nexa.library','لسه مفيش حاجة محفوظة.','i-star');
     if(name==='notifications')renderList('view-notifications','nexa.notifs','مفيش إشعارات لسه.','i-bell');
   }
+  var GEN=0;
   function go(name){
+    var g=++GEN;
     if(name==='home'){closeApp();apply('home');try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}return;}
     openApp();
     var n=0;
     (function pump(){
-      if(!isOpen())return;
+      if(!isOpen()||g!==GEN)return;
       apply(name);
       n++;
       if(n<12)setTimeout(pump,250);
