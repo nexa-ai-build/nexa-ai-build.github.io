@@ -138,16 +138,14 @@
   }
 
   function bindHomeTab() {
+    if (window.__nxHomeTab) return;
+    window.__nxHomeTab = 1;
     document.addEventListener("click", function (ev) {
-      var t = ev.target;
-      while (t && t !== document.body) {
-        var txt = (t.textContent || "").trim();
-        if (txt === "الرئيسية") {
-          var box = t.closest("nav, .tabbar, .tab-bar, footer");
-          if (box) { ev.preventDefault(); showHome(); return; }
-        }
-        t = t.parentElement;
-      }
+      var t = ev.target && ev.target.closest ? ev.target.closest(".tab[data-tab=home]") : null;
+      if (!t) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      go("home");
     }, true);
   }
 
