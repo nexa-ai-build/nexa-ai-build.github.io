@@ -817,12 +817,12 @@
   function pill() {
     var el = document.getElementById("nx-credits");
     if (el) return el;
-    var host = document.querySelector("#view-chat .chat-head, #view-chat header, #chat-mode-title");
-    if (!host) return null;
+    var title = document.getElementById("chat-mode-title");
+    if (!title || !title.parentElement) return null;
     el = document.createElement("span");
     el.id = "nx-credits";
-    el.style.cssText = "display:none;margin-inline-start:8px;padding:2px 8px;border:1px solid rgba(239,207,126,.45);border-radius:999px;font:11px Cairo,sans-serif;color:#EFCF7E;background:rgba(239,207,126,.08);white-space:nowrap";
-    (host.parentElement || host).appendChild(el);
+    el.style.cssText = "display:none;margin-inline-start:8px;padding:1px 7px;border:1px solid rgba(239,207,126,.45);border-radius:999px;font:10.5px Cairo,sans-serif;color:#EFCF7E;background:rgba(239,207,126,.08);white-space:nowrap;vertical-align:middle";
+    title.parentElement.insertBefore(el, title.nextSibling);
     return el;
   }
   function paint() {
