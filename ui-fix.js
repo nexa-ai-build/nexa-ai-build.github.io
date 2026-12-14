@@ -182,7 +182,12 @@
     var b = el("button", "nx-plans-btn", "شوف الباقات");
     b.type = "button";
     b.style.cssText = "display:block;margin:10px auto 0;border:1px solid #EFCF7E;background:transparent;color:#EFCF7E;font:700 13px/1 Cairo,sans-serif;padding:11px 18px;border-radius:12px;cursor:pointer";
-    b.onclick = function (ev) { ev.stopPropagation(); showAccount(); };
+    b.onclick = function (ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      var to = location.pathname + "?open=account";
+      if (location.search === "?open=account") { showAccount(); return; }
+      location.href = to;
+    };
     target.appendChild(b);
   }
 
@@ -234,6 +239,7 @@
   function tick() {
     buildHome();
     paintAccount();
+    markAppOpen();
     hideBadges();
     paintHome();
     fillEmpty("library-list", "المكتبة فاضية", "أي صورة أو فيديو أو ملف تحفظه هيظهر هنا.", "ابدأ محادثة", "chat");
@@ -477,14 +483,14 @@
       var pill = document.getElementById("nx-credits");
       var ptext = pill ? (pill.textContent || "") : "";
       var m = ptext.match(/\d+/);
-      var planM = ptext.split("·")[1];
-      var plan = planM ? planM.trim() : "";
-      if (ptext) {
-        c.textContent = ptext.replace(/^\s*الرصيد\s*:?\s*/, "").trim();
-      } else if (u && u.credits != null) {
-        c.textContent = u.credits + " · free";
-      } else {
-        c.textContent = "—";
+      var num = m ? m[0] : "";
+      if (!num && u && u.credits != null && !isNaN(Number(u.credits))) num = String(Number(u.credits));
+      if (!num) num = "0";
+      var label = num + " · free";
+      if ((c.textContent || "").trim() !== label) c.textContent = label;
+      if (pill) {
+        var want = "الرصيد: " + label;
+        if ((pill.textContent || "").replace(/\s+/g, " ").trim() !== want) pill.textContent = want;
       }
     }
     var st = document.getElementById("nxa-status");
@@ -676,12 +682,25 @@
   }
   window.__nxShowTools = showTools;
 
+  function showLanding() {
+    var a = app();
+    if (a) { a.hidden = true; a.setAttribute("hidden", ""); a.removeAttribute("data-nxview"); }
+    document.body.classList.remove("nx-app-open");
+    var hv = document.getElementById("view-home");
+    if (hv) hv.style.removeProperty("display");
+    var ac = document.getElementById("nx-account");
+    if (ac) ac.style.removeProperty("display");
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  window.__nxShowLanding = showLanding;
+
   function openFromUrl() {
     var m = (location.search || "").match(/[?&]open=([a-z]+)/);
     if (!m) return;
     var v = m[1];
     if (v === "account") { showAccount(); return; }
     if (v === "tools") { showTools(); return; }
+    if (v === "home") { showLanding(); return; }
     var ok = { home: 1, library: 1, notifications: 1, dashboard: 1, chat: 1, agent: 1, studio: 1, video: 1, tools: 1 };
     if (!ok[v]) return;
     var a = app();
@@ -690,6 +709,7 @@
     a.hidden = false;
     a.removeAttribute("hidden");
     a.setAttribute("data-nxview", v);
+    markAppOpen();
     var tabViews2 = { home: 1, library: 1, notifications: 1, dashboard: 1 };
     var tabs = document.querySelectorAll(".tab");
     for (var i = 0; i < tabs.length; i++) {
