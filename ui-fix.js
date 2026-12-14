@@ -272,6 +272,7 @@
 
   function boot() {
     buildHome();
+    bindHomeTab();
     patchAuthFetch();
     wireCard();
     wireGuest();
@@ -281,6 +282,7 @@
   var nTries = 0;
   function lateWire() {
     nTries++;
+    bindHomeTab();
     patchAuthFetch();
     wireCard();
     wireGuest();
