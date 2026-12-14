@@ -611,6 +611,8 @@
             clearFallback();
             botBubble(md("مش قادر أكمّل الأداة دلوقتي" + (err && err.message === "not_signed_in" ? " — سجّل الدخول الأول." : ".")));
           });
+        } else if (e.type === "credits") {
+          if (window.__nxSetCredits) window.__nxSetCredits(e.remaining);
         } else if (e.type === "error") {
           var el2 = pills[pills.length - 1];
           pillText(el2, "حصلت مشكلة في الأداة", true);
@@ -641,9 +643,6 @@
         try { body = JSON.parse(init.body); } catch (e) { body = null; }
         if (body && body.contents) {
           body.tools = TOOLS;
-          var ADD = "عندك أدوات تنفيذ حقيقية: generate_image (ترسم صورة من وصف نصي) و code_writer (تكتب كود برمجي كامل). لما الطلب يحتاج رسم صورة استدعِ generate_image، ولما يحتاج كود استدعِ code_writer، وما تقولش إنك مش قادر ترسم أو تكتب كود. لو الأداة رجّعت إنها مش متاحة دلوقتي، قول للمستخدم بصراحة إن الحاجة مش متاحة من غير ما تخترع نتيجة. لما المستخدم يطلب رسم صورة استدعِ generate_image فورًا، ولما يطلب كود استدعِ code_writer فورًا.";
-          if (body.systemInstruction && body.systemInstruction.parts) body.systemInstruction.parts = body.systemInstruction.parts.concat([{ text: ADD }]);
-          else body.systemInstruction = { parts: [{ text: ADD }] };
           init = Object.assign({}, init, { body: JSON.stringify(body) });
         } else { body = null; }
       }
@@ -651,6 +650,12 @@
       if (!body) return p;
       return p.then(function (res) {
         try {
+          if (res && res.status === 402) {
+            var msg = "الرصيد خلص. عشان تكمّل، اختار باقة من صفحة الحساب — الرسائل بتتحسب كريديت لكل رسالة.";
+            var sse = 'data: ' + JSON.stringify({ candidates: [{ content: { parts: [{ text: msg }] } }] }) + '\n\n';
+            if (window.__nxSetCredits) window.__nxSetCredits(0);
+            return new Response(sse, { status: 200, headers: { "Content-Type": "text/event-stream" } });
+          }
           if (!res || !res.ok || !res.body || !res.body.tee) return res;
           var t = res.body.tee();
           watch(t[1], body);
@@ -801,4 +806,56 @@
     var th = document.getElementById("thread");
     if (th) new MutationObserver(function () { if (cached.length) setTimeout(tick, 60); }).observe(th, { childList: true });
   } catch (e) {}
+})();
+
+/* ===== NEXA credits: header pill, stream updates, 402 message, dashboard plan ===== */
+(function () {
+  "use strict";
+  if (window.__nxCredits) return;
+  window.__nxCredits = 1;
+  var state = { credits: null, plan: null, email: "" };
+  function pill() {
+    var el = document.getElementById("nx-credits");
+    if (el) return el;
+    var host = document.querySelector("#view-chat .chat-head, #view-chat header, #chat-mode-title");
+    if (!host) return null;
+    el = document.createElement("span");
+    el.id = "nx-credits";
+    el.style.cssText = "display:none;margin-inline-start:8px;padding:2px 8px;border:1px solid rgba(239,207,126,.45);border-radius:999px;font:11px Cairo,sans-serif;color:#EFCF7E;background:rgba(239,207,126,.08);white-space:nowrap";
+    (host.parentElement || host).appendChild(el);
+    return el;
+  }
+  function paint() {
+    var el = pill();
+    if (el) {
+      if (state.credits === null) el.style.display = "none";
+      else { el.style.display = "inline-block"; el.textContent = "الرصيد: " + state.credits + (state.plan ? " · " + state.plan : ""); }
+    }
+    var rows = document.querySelectorAll("#view-dashboard .layer");
+    Array.prototype.forEach.call(rows, function (r) {
+      var b = r.querySelector("b"), s = r.querySelector("span");
+      if (!b || !s) return;
+      var k = b.textContent.trim();
+      if (k === "Plan") s.textContent = state.plan || "غير معروف";
+      if (k === "Credits") s.textContent = state.credits === null ? "غير معروف" : (state.credits + " كريديت");
+    });
+  }
+  function load() {
+    var NC = window.NexaCloud;
+    if (!NC || !NC.session || !NC.api) return;
+    var uid = (NC.user && NC.user.id) || (NC.session.user && NC.session.user.id);
+    if (!uid) return;
+    NC.api("/rest/v1/profiles?select=credits,plan,email&id=eq." + uid).then(function (r) {
+      var p = r && r[0];
+      if (!p) return;
+      state.credits = (typeof p.credits === "number") ? p.credits : state.credits;
+      state.plan = p.plan || state.plan;
+      paint();
+    }).catch(function () { });
+  }
+  window.__nxSetCredits = function (n) { if (typeof n === "number") { state.credits = n; paint(); } };
+  /* friendly 402 */
+  var origInstall = window.fetch;
+  setInterval(function () { load(); paint(); }, 4000);
+  document.addEventListener("click", function () { setTimeout(paint, 500); }, true);
 })();
