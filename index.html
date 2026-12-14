@@ -538,7 +538,7 @@
   function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
   function app(){return document.getElementById('nx-app');}
   function isOpen(){var a=app();return !!a&&!a.hasAttribute('hidden');}
-  function openApp(){var a=app();if(!a)return;if(a.hasAttribute('hidden')){var c=document.querySelector('[data-nx=chat]');if(c){c.click();}else{a.removeAttribute('hidden');}}}
+  function openApp(){var a=app();if(!a)return;if(a.hasAttribute('hidden')){var c=document.querySelector('[data-nx=chat]');if(c){window.__nxSkipCard=1;c.click();setTimeout(function(){window.__nxSkipCard=0;},400);}else{a.removeAttribute('hidden');}}}
   function closeApp(){var a=app();if(a){a.removeAttribute('data-nxview');a.setAttribute('hidden','');}}
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
   var MAP={home:'home',chat:'chat',library:'library',account:'dashboard',bell:'notifications'};
@@ -605,7 +605,7 @@
       return;
     }
     var card=ev.target&&ev.target.closest?ev.target.closest('[data-nx]'):null;
-    if(card){var target=NXMAP[card.getAttribute('data-nx')];if(target){setTimeout(function(){go(target);},160);}}
+    if(card){if(window.__nxSkipCard)return;var target=NXMAP[card.getAttribute('data-nx')];if(target){setTimeout(function(){if(!window.__nxSkipCard)go(target);},160);}}
   },true);
   function boot(){bindMnav();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
