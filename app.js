@@ -352,13 +352,27 @@
     if (!v) return null;
     return v.querySelector('.composer') || document.getElementById('chatbar');
   }
+  function fitChat() {
+    var a = appEl(), v = viewEl();
+    if (!a || !v) return;
+    var ap = a.querySelector('.app');
+    if (!v.classList.contains('is-active')) { v.style.paddingBottom = ''; if (ap) ap.style.height = ''; return; }
+    var tb = document.querySelector('#nx-app .tabbar') || document.querySelector('.tabbar');
+    var h = tb ? Math.round(tb.getBoundingClientRect().height) : 0;
+    if (!h || h < 20) h = 64;
+    v.style.paddingBottom = (h + 12) + 'px';
+    var vvh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    if (ap && vvh) ap.style.height = Math.round(vvh) + 'px';
+    toBottom();
+  }
   function sync() {
     addCss();
     var a = appEl(), v = viewEl();
     if (!a || !v) return;
     var on = v.classList.contains('is-active');
     if (on !== a.classList.contains('nx-chatmode')) a.classList.toggle('nx-chatmode', on);
-    if (on) { toBottom(); setTimeout(toBottom, 80); setTimeout(toBottom, 300); }
+    if (on) { fitChat(); setTimeout(fitChat, 80); setTimeout(fitChat, 300); setTimeout(toBottom, 500); }
+    else fitChat();
   }
   function start() {
     addCss(); sync();
@@ -379,9 +393,9 @@
     }, true);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', function () {
       var a = appEl();
-      if (a && a.classList.contains('nx-chatmode')) { var c = composerEl(); if (c) { try { c.scrollIntoView({ block: 'end' }); } catch (x) {} } toBottom(); }
+      if (a && a.classList.contains('nx-chatmode')) { fitChat(); var c = composerEl(); if (c) { try { c.scrollIntoView({ block: 'end' }); } catch (x) {} } toBottom(); }
     });
-    window.addEventListener('resize', sync);
+    window.addEventListener('resize', function () { sync(); fitChat(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
