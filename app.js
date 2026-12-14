@@ -798,8 +798,8 @@
     var NC = window.NexaCloud;
     if (!NC || !NC.session || !NC.api) return;
     fetching = true;
-    NC.api("/rest/v1/conversations?select=id,title&order=created_at.desc&limit=1").then(function (c) {
-      var id = c && c[0] && c[0].id;
+    NC.api("/rest/v1/messages?select=conversation_id&order=created_at.desc&limit=1").then(function (last) {
+      var id = last && last[0] && last[0].conversation_id;
       if (!id) return;
       return NC.api("/rest/v1/messages?select=role,content&conversation_id=eq." + id + "&order=created_at.asc&limit=40").then(function (ms) {
         cached = ms || [];
