@@ -677,3 +677,23 @@
     });
   } catch (e) { window.fetch = mine; }
 })();
+
+/* ===== NEXA viewport guard (mobile size fix) ===== */
+(function () {
+  "use strict";
+  try {
+    var st = document.createElement("style");
+    st.id = "nx-vp-guard";
+    st.textContent = "html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{max-width:100%;overflow-x:hidden}";
+    document.head.appendChild(st);
+    var vp = document.querySelector('meta[name="viewport"]');
+    if (!vp) {
+      vp = document.createElement("meta");
+      vp.name = "viewport";
+      vp.content = "width=device-width,initial-scale=1,viewport-fit=cover";
+      document.head.insertBefore(vp, document.head.firstChild);
+    } else if (document.head.firstElementChild !== vp) {
+      document.head.insertBefore(vp, document.head.firstElementChild);
+    }
+  } catch (e) {}
+})();
