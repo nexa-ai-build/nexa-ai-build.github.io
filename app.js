@@ -399,3 +399,257 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* ===== NEXA agent: function calling in the main chat (appended, no design change) ===== */
+(function () {
+  "use strict";
+  if (window.__nxAgent) return;
+  window.__nxAgent = 1;
+
+  var TOOLS = [{ functionDeclarations: [
+    { name: "generate_image", description: "ارسم صورة من وصف نصي. استخدمها لما المستخدم يطلب رسم أو صورة أو تصميم بصري.",
+      parameters: { type: "object", properties: { prompt: { type: "string" }, style: { type: "string" } }, required: ["prompt"] } },
+    { name: "code_writer", description: "اكتب كود برمجي كامل وقابل للتشغيل بلغة محددة.",
+      parameters: { type: "object", properties: { language: { type: "string" }, task: { type: "string" } }, required: ["task"] } }
+  ] }];
+  var MODEL = "gemini-3.5-flash-lite";
+  var IMG_MODELS = ["gemini-3.1-flash-image", "gemini-2.5-flash-image", "gemini-3-pro-image-preview"];
+  var LABEL = { generate_image: "الرسم", code_writer: "كتابة الكود", web_search: "البحث", search: "البحث", translate: "الترجمة", memory_add: "الذاكرة", remember: "الذاكرة", memory_list: "الذاكرة", current_time: "الوقت" };
+
+  function CFG() { return (window.NexaCloud && window.NexaCloud.config) || null; }
+  function BASE() { var c = CFG(); return c ? c.url : ""; }
+  function KEY() { var c = CFG(); return c ? c.key : ""; }
+  function TOK() { var s = window.NexaCloud && window.NexaCloud.session; return s && s.access_token; }
+  function thread() { return document.getElementById("thread"); }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function near() { var t = thread(); if (t) t.scrollTop = t.scrollHeight; }
+  function md(s) {
+    var out = esc(s);
+    out = out.replace(/```([a-zA-Z0-9+#-]*)\n([\s\S]*?)```/g, function (m, l, c) {
+      return '<pre style="direction:ltr;text-align:left;background:#0b0b0b;border:1px solid rgba(239,207,126,.22);border-radius:10px;padding:10px;margin:6px 0;overflow:auto;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#ececec;white-space:pre">' + c.replace(/\n$/, "") + "</pre>";
+    });
+    out = out.replace(/`([^`\n]+)`/g, '<code style="direction:ltr;display:inline-block;background:#141414;border-radius:6px;padding:1px 5px;font:12px ui-monospace,monospace">$1</code>');
+    out = out.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
+    out = out.replace(/\n/g, "<br>");
+    return out;
+  }
+
+  /* ---- one tool pill in the thread ---- */
+  var pills = [];
+  function pill(name, text) {
+    var t = thread(); if (!t) return null;
+    var el = document.createElement("div");
+    el.className = "msg nx-tool";
+    el.setAttribute("data-nx-tool", name || "tool");
+    el.style.cssText = "display:flex;align-items:center;gap:8px;font:13px Cairo,sans-serif;color:#EFCF7E;background:rgba(239,207,126,.08);border:1px solid rgba(239,207,126,.28);border-radius:12px;padding:8px 12px;margin:6px 0;width:fit-content;max-width:92%";
+    el.innerHTML = '<span style="width:7px;height:7px;border-radius:50%;background:#EFCF7E;animation:nxp 1s infinite alternate"></span><span class="nx-tool-t">' + esc(text || "") + "</span>";
+    if (!document.getElementById("nx-agent-style")) {
+      var st = document.createElement("style"); st.id = "nx-agent-style";
+      st.textContent = "@keyframes nxp{from{opacity:.25}to{opacity:1}}";
+      document.head.appendChild(st);
+    }
+    t.appendChild(el); pills.push(el); near();
+    return el;
+  }
+  function pillText(el, text, done) {
+    if (!el) return;
+    var s = el.querySelector(".nx-tool-t"); if (s) s.textContent = text;
+    if (done) { var d = el.querySelector("span"); if (d) d.style.animation = "none"; }
+    near();
+  }
+
+  /* ---- bubbles I draw myself, in the app's own classes ---- */
+  function botBubble(html) {
+    var t = thread(); if (!t) return null;
+    var d = document.createElement("div");
+    d.className = "msg bot"; d.setAttribute("data-nx-agent", "1");
+    d.innerHTML = html;
+    t.appendChild(d); near();
+    return d;
+  }
+  function imgBubble(src, alt) {
+    var t = thread(); if (!t) return null;
+    var d = document.createElement("div");
+    d.className = "msg bot"; d.setAttribute("data-nx-agent", "1");
+    d.innerHTML = '<img alt="' + esc(alt || "صورة") + '" src="' + src + '" style="display:block;max-width:100%;border-radius:12px">';
+    t.appendChild(d); near();
+    return d;
+  }
+  var FALLBACK = /لم يصل رد من الموديل/;
+  function clearFallback() {
+    var t = thread(); if (!t) return;
+    Array.prototype.slice.call(t.querySelectorAll(".msg.bot")).forEach(function (n) {
+      if (n.getAttribute("data-nx-agent")) return;
+      if (FALLBACK.test(n.textContent || "") && (n.textContent || "").trim().length < 60) n.remove();
+    });
+  }
+
+  /* ---- server calls ---- */
+  function post(body) {
+    if (!TOK()) return Promise.reject(new Error("not_signed_in"));
+    return fetch(BASE() + "/functions/v1/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: KEY(), Authorization: "Bearer " + TOK() },
+      body: JSON.stringify(body)
+    });
+  }
+  function parseSSE(text) {
+    var txt = "", ev = [];
+    String(text || "").split("\n\n").forEach(function (block) {
+      block.split("\n").forEach(function (line) {
+        line = line.trim();
+        if (line.indexOf("data:") !== 0) return;
+        var d = line.slice(5).trim();
+        if (!d || d === "[DONE]") return;
+        var o; try { o = JSON.parse(d); } catch (e) { return; }
+        if (o.nexa_event) { ev.push(o.nexa_event); return; }
+        var c = (o.candidates || [])[0];
+        var ps = (c && c.content && c.content.parts) || [];
+        ps.forEach(function (p) { if (p.text && !p.thought) txt += p.text; });
+      });
+    });
+    return { txt: txt, ev: ev };
+  }
+
+  /* ---- executors ---- */
+  function execImage(args) {
+    var prompt = String((args && (args.prompt || args.text)) || "").trim();
+    if (!prompt) return Promise.resolve({ ok: false, modelResult: { ok: false, error: "مفيش وصف للصورة" } });
+    var i = 0;
+    function tryNext() {
+      if (i >= IMG_MODELS.length) return Promise.resolve({ ok: false, modelResult: { ok: false, error: "quota" } });
+      var m = IMG_MODELS[i++];
+      return post({ method: "generateContent", model: m, contents: [{ role: "user", parts: [{ text: prompt + (args && args.style ? " — " + args.style : "") }] }] })
+        .then(function (r) { return r.text(); })
+        .then(function (t) {
+          var d = null; try { d = JSON.parse(t); } catch (e) {}
+          var parts = ((d && d.candidates && d.candidates[0] || {}).content || {}).parts || [];
+          var img = null;
+          parts.forEach(function (p) { var x = p.inlineData || p.inline_data; if (x && x.data) img = x; });
+          if (img) return { ok: true, data: img.data, mime: img.mimeType || img.mime_type || "image/png", modelResult: { ok: true, image: "generated" } };
+          var err = (d && (d.error || d.status)) || "";
+          if (/quota/i.test(String(err) + t)) return tryNext();
+          return tryNext();
+        });
+    }
+    return tryNext();
+  }
+  function execCode(args) {
+    var lang = String((args && args.language) || "python");
+    var task = String((args && (args.task || args.prompt)) || "");
+    if (!task) return Promise.resolve({ ok: false, modelResult: { ok: false, error: "مفيش طلب" } });
+    var sys = "اكتب كود " + lang + " كامل وقابل للتشغيل للمطلوب ده. اكتب الكود بس جوه بلوك ```" + lang + " من غير أي شرح قبله أو بعده.";
+    return post({ method: "generateContent", model: MODEL, contents: [{ role: "user", parts: [{ text: task }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.4, maxOutputTokens: 2000 } })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var d = null; try { d = JSON.parse(t); } catch (e) {}
+        var ps = ((d && d.candidates && d.candidates[0] || {}).content || {}).parts || [];
+        var out = ps.map(function (p) { return p.text || ""; }).join("").trim();
+        if (!out) return { ok: false, modelResult: { ok: false, error: "quota" } };
+        return { ok: true, text: out, modelResult: { ok: true, shown: true } };
+      });
+  }
+  function runTool(call, body, depth) {
+    depth = depth || 0;
+    var name = call && call.name;
+    var p = pill(name, "بستخدم أداة " + (LABEL[name] || name) + "…");
+    var job;
+    if (name === "generate_image") job = execImage(call.args || {});
+    else if (name === "code_writer") job = execCode(call.args || {});
+    else job = Promise.resolve({ ok: false, modelResult: { ok: false, error: "unsupported_tool" } });
+
+    return job.then(function (res) {
+      if (name === "generate_image" && res.ok && res.data) {
+        pillText(p, "الصورة جاهزة", true);
+        setTimeout(function () { if (p) p.remove(); }, 1500);
+        imgBubble("data:" + res.mime + ";base64," + res.data, (call.args || {}).prompt || "صورة");
+      } else if (name === "code_writer" && res.ok && res.text) {
+        pillText(p, "الكود جاهز", true);
+        setTimeout(function () { if (p) p.remove(); }, 1500);
+        botBubble(md(res.text));
+      } else {
+        pillText(p, res.ok ? "خلصت" : (res.modelResult && res.modelResult.error === "quota" ? "الأداة مش متاحة دلوقتي" : "الأداة وقعت"), true);
+        setTimeout(function () { if (p) p.remove(); }, 1800);
+      }
+      if (depth >= 3) return "";
+      var contents = (body.contents || []).concat([
+        { role: "model", parts: call.modelParts },
+        { role: "user", parts: [{ functionResponse: { name: name, response: { result: res.modelResult || { ok: true } } } }] }
+      ]);
+      var nb = { method: "streamGenerateContent", model: body.model || MODEL, contents: contents, tools: TOOLS };
+      if (body.systemInstruction) nb.systemInstruction = body.systemInstruction;
+      return post(nb).then(function (r) { return r.text(); }).then(function (t) {
+        var out = parseSSE(t);
+        var next = out.ev.filter(function (e) { return e.type === "tool_call"; })[0];
+        if (next) return runTool(next, nb, depth + 1);
+        return out.txt;
+      });
+    });
+  }
+
+  /* ---- watch the stream the app is already reading ---- */
+  function watch(stream, body) {
+    var reader = stream.getReader(), dec = new TextDecoder(), buf = "";
+    var calls = 0;
+    function handle(block) {
+      var o = parseSSE(block);
+      o.ev.forEach(function (e) {
+        if (e.type === "tool_start") {
+          pill(e.name, "بستخدم أداة " + (LABEL[e.name] || e.name) + "…");
+        } else if (e.type === "tool_result") {
+          var last = pills[pills.length - 1];
+          pillText(last, e.ok ? ((LABEL[e.name] || e.name) + ": تم") : ((LABEL[e.name] || e.name) + ": مش متاحة دلوقتي"), true);
+          (function (el) { setTimeout(function () { if (el) el.remove(); }, 2200); })(last);
+          if (e.ok === false) { /* server already answered in text */ }
+        } else if (e.type === "tool_call") {
+          calls++;
+          runTool(e, body, 0).then(function (txt) {
+            clearFallback();
+            if (txt && txt.trim()) botBubble(md(txt.trim()));
+            else clearFallback();
+          }).catch(function (err) {
+            clearFallback();
+            botBubble(md("مش قادر أكمّل الأداة دلوقتي" + (err && err.message === "not_signed_in" ? " — سجّل الدخول الأول." : ".")));
+          });
+        } else if (e.type === "error") {
+          var el2 = pills[pills.length - 1];
+          pillText(el2, "حصلت مشكلة في الأداة", true);
+          setTimeout(function () { if (el2) el2.remove(); }, 2500);
+        }
+      });
+    }
+    (function pump() {
+      reader.read().then(function (c) {
+        if (c.done) { if (buf) handle(buf); return; }
+        buf += dec.decode(c.value, { stream: true });
+        var cut;
+        while ((cut = buf.indexOf("\n\n")) >= 0) { handle(buf.slice(0, cut)); buf = buf.slice(cut + 2); }
+        pump();
+      }).catch(function () {});
+    })();
+  }
+
+  var orig = window.fetch;
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    var isStream = url.indexOf("generativelanguage.googleapis.com") !== -1 && url.indexOf(":streamGenerateContent") !== -1;
+    var body = null;
+    if (isStream && init && typeof init.body === "string") {
+      try { body = JSON.parse(init.body); } catch (e) { body = null; }
+      if (body && body.contents) {
+        body.tools = TOOLS;
+        init = Object.assign({}, init, { body: JSON.stringify(body) });
+      } else { body = null; }
+    }
+    var p = orig.call(window, input, init);
+    if (!body) return p;
+    return p.then(function (res) {
+      try {
+        if (!res || !res.ok || !res.body || !res.body.tee) return res;
+        var t = res.body.tee();
+        watch(t[1], body);
+        return new Response(t[0], { status: res.status, statusText: res.statusText, headers: res.headers });
+      } catch (e) { return res; }
+    });
+  };
+})();
