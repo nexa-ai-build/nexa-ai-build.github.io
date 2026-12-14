@@ -67,27 +67,27 @@ button{font-family:inherit; color:inherit; background:none; border:0; cursor:poi
 .profs.craft{grid-template-columns:repeat(6,1fr)}
 @media (max-width:1150px){ .profs.func{grid-template-columns:repeat(4,1fr)} .profs.craft{grid-template-columns:repeat(3,1fr)} }
 @media (max-width:760px){ .profs.func,.profs.craft{grid-template-columns:repeat(3,1fr); gap:10px} }
-@media (max-width:520px){ .profs.func,.profs.craft{grid-template-columns:repeat(2,1fr); gap:10px} }
+@media (max-width:520px){ .profs.func,.profs.craft{grid-template-columns:repeat(2,1fr); gap:10px} .pic{width:60px; height:60px} .pic svg{width:32px; height:32px} .prof{padding:18px 10px 16px} .prof b{font-size:15px} .prof .tag{font-size:12px} }
 
 .prof{
   position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:7px;
   padding:20px 12px 18px; border-radius:16px; cursor:pointer;
   background:
-    radial-gradient(120% 130% at 50% 0%, rgba(239,207,126,.15), rgba(239,207,126,.02) 62%),
-    linear-gradient(180deg,#100d08,#070606);
-  border:1px solid var(--line);
-  box-shadow:inset 0 1px 0 rgba(255,238,196,.08), 0 10px 24px rgba(0,0,0,.5);
+    radial-gradient(120% 130% at 50% 0%, rgba(239,207,126,.16), rgba(239,207,126,.03) 62%),
+    linear-gradient(180deg,#171208,#0b0906);
+  border:1px solid rgba(239,207,126,.42);
+  box-shadow:inset 0 1px 0 rgba(255,238,196,.10), 0 12px 26px rgba(0,0,0,.55);
   transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
-.prof:hover,.prof:focus-visible{transform:translateY(-3px); border-color:rgba(239,207,126,.62); outline:none;
-  box-shadow:inset 0 1px 0 rgba(255,238,196,.12), 0 0 0 1px rgba(239,207,126,.18), 0 16px 34px rgba(0,0,0,.55), 0 0 34px rgba(239,207,126,.14)}
-.pic{display:grid; place-items:center; width:62px; height:62px; border-radius:50%; color:var(--gold);
-  background:radial-gradient(circle at 50% 18%, rgba(239,207,126,.30), rgba(239,207,126,.05) 70%);
-  border:1px solid rgba(239,207,126,.46);
-  box-shadow:0 0 22px rgba(239,207,126,.20), inset 0 0 16px rgba(239,207,126,.13)}
-.pic svg{width:30px; height:30px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
-.prof b{font-size:14.5px; font-weight:800; color:#FFF7E6; letter-spacing:.1px}
-.prof .tag{font-size:11px; line-height:1.65; color:#D9B04F; min-height:3.3em; display:flex; align-items:flex-start; justify-content:center}
+.prof:hover,.prof:focus-visible{transform:translateY(-3px); border-color:rgba(239,207,126,.78); outline:none;
+  box-shadow:inset 0 1px 0 rgba(255,238,196,.14), 0 0 0 1px rgba(239,207,126,.22), 0 18px 36px rgba(0,0,0,.6), 0 0 36px rgba(239,207,126,.16)}
+.pic{display:grid; place-items:center; width:64px; height:64px; border-radius:50%; color:var(--pc,#EFCF7E);
+  background:radial-gradient(circle at 50% 18%, var(--pcbg,rgba(239,207,126,.28)), rgba(0,0,0,0) 74%);
+  border:1px solid var(--pcbr,rgba(239,207,126,.48));
+  box-shadow:0 0 24px var(--pcglow,rgba(239,207,126,.22)), inset 0 0 18px var(--pcbg,rgba(239,207,126,.12))}
+.pic svg{width:34px; height:34px; filter:drop-shadow(0 0 6px var(--pcglow,rgba(239,207,126,.35)))}
+.prof b{font-size:14.5px; font-weight:800; color:#FFFFFF; letter-spacing:.1px}
+.prof .tag{font-size:11.5px; line-height:1.65; color:#B5AA98; min-height:3.3em; display:flex; align-items:flex-start; justify-content:center}
 .prof .go{margin-top:2px; display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:700;
   color:var(--gold-1); border:1px solid var(--line-soft); border-radius:999px; padding:3px 10px; background:rgba(239,207,126,.07)}
 .prof:hover .go{border-color:var(--line); background:rgba(239,207,126,.14)}
@@ -124,9 +124,9 @@ button{font-family:inherit; color:inherit; background:none; border:0; cursor:poi
 .msg.user .body{background:linear-gradient(160deg,rgba(239,207,126,.95),rgba(233,168,83,.92)); color:#14100a; border-end-start-radius:5px; font-weight:600}
 .msg.bot{align-self:flex-end; flex-direction:row-reverse}
 .msg.bot .body{background:linear-gradient(180deg,#13100a,#0a0906); border:1px solid var(--line-soft); color:var(--ink); border-end-end-radius:5px}
-.msg .av{flex:0 0 auto; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; color:var(--gold);
-  background:radial-gradient(circle at 50% 20%,rgba(239,207,126,.28),rgba(239,207,126,.05) 70%); border:1px solid rgba(239,207,126,.4)}
-.msg .av svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.msg .av{flex:0 0 auto; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; color:var(--pc,var(--gold));
+  background:radial-gradient(circle at 50% 20%, var(--pcbg,rgba(239,207,126,.28)), rgba(0,0,0,0) 74%); border:1px solid var(--pcbr,rgba(239,207,126,.4))}
+.msg .av svg{width:16px; height:16px}
 .disc{display:flex; align-items:center; gap:7px; font-size:10.5px; font-weight:700; color:#F3D68A;
   border:1px solid rgba(239,207,126,.34); border-radius:9px; padding:6px 10px; margin-bottom:7px; background:rgba(239,207,126,.07)}
 .disc svg{width:13px; height:13px; flex:0 0 auto; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
@@ -176,19 +176,19 @@ button{font-family:inherit; color:inherit; background:none; border:0; cursor:poi
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-hex" viewBox="0 0 64 64"><path d="M32 4 56 18v28L32 60 8 46V18z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M32 18 44 25v14L32 46 20 39V25z" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".65"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></symbol>
-  <symbol id="i-steth" viewBox="0 0 24 24"><path d="M6 3v5a4 4 0 0 0 8 0V3"/><path d="M10 12v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="10" r="2"/></symbol>
-  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M6 21h12"/><path d="M4 8h16"/><path d="M4 8l-2 5h4z"/><path d="M20 8l-2 5h4z"/></symbol>
-  <symbol id="i-code" viewBox="0 0 24 24"><path d="m9 8-4 4 4 4"/><path d="m15 8 4 4-4 4"/></symbol>
-  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 19 5 21l2-7L18 3l4 4z"/><path d="m14.5 6.5 3 3"/></symbol>
-  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></symbol>
-  <symbol id="i-cap" viewBox="0 0 24 24"><path d="m3 8 9-4 9 4-9 4z"/><path d="M7 10.5V15c0 1.7 2.2 3 5 3s5-1.3 5-3v-4.5"/></symbol>
-  <symbol id="i-mega" viewBox="0 0 24 24"><path d="M4 10v4l10 5V5z"/><path d="M14 8h3a3 3 0 0 1 0 6h-3"/><path d="M7 15v4"/></symbol>
-  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol>
-  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.3 6 10a6 6 0 0 1-12 0c0-3.7 6-10 6-10z"/></symbol>
-  <symbol id="i-hammer" viewBox="0 0 24 24"><path d="M13.6 3.6 20.4 10.4l-2.4 2.4-6.8-6.8z"/><path d="M12.1 8.6 3.6 17.1l3.3 3.3 8.5-8.5"/><path d="M4.2 20.4 6.6 18"/></symbol>
-  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M15 3a5 5 0 0 0-4.6 7L3 17.4 6.6 21l7.4-7.4A5 5 0 0 0 21 9l-3 1-2-2z"/></symbol>
-  <symbol id="i-roller" viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="5" rx="1.6"/><path d="M16 6.5h4.2v5.5H12v3"/><rect x="10.2" y="15" width="3.6" height="6" rx="1.4"/></symbol>
-  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/><path d="m9 5 3 3 3-3M9 19l3-3 3 3"/></symbol>
+  <symbol id="i-steth" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.4v9.2M7.4 12h9.2" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v17.6M6.2 20.6h11.6M3.4 8h17.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/><path d="M3.4 8 1.4 13.4h4z" fill="currentColor"/><path d="M20.6 8 18.6 13.4h4z" fill="currentColor"/><circle cx="12" cy="4.4" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m9.2 7.6-4.6 4.4 4.6 4.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="m14.8 7.6 4.6 4.4-4.6 4.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M13.4 5.4 10.6 18.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".8"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 2.8a9 9 0 1 0 0 18c1.6 0 2.3-1 2.3-2.1 0-.9-.8-1.8-.8-2.8 0-.9.8-1.6 1.7-1.6h1.7A4.1 4.1 0 0 0 21 10.4C21 6.2 17 2.8 12 2.8z" fill="currentColor"/><circle cx="8.3" cy="9.2" r="1.4" fill="#0a0906"/><circle cx="12.3" cy="7.2" r="1.4" fill="#0a0906"/><circle cx="16" cy="9.6" r="1.4" fill="#0a0906"/><circle cx="7.6" cy="13.6" r="1.4" fill="#0a0906"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4.4" y="2.6" width="15.2" height="18.8" rx="2.8" fill="currentColor"/><rect x="7.2" y="5.4" width="9.6" height="3.6" rx="1" fill="#0a0906"/><g fill="#0a0906"><rect x="7.4" y="11.4" width="2.7" height="2.7" rx=".7"/><rect x="10.7" y="11.4" width="2.7" height="2.7" rx=".7"/><rect x="14" y="11.4" width="2.7" height="2.7" rx=".7"/><rect x="7.4" y="15.7" width="2.7" height="2.7" rx=".7"/><rect x="10.7" y="15.7" width="2.7" height="2.7" rx=".7"/><rect x="14" y="15.7" width="2.7" height="2.7" rx=".7"/></g></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="m2.4 8.3 9.6-4.3 9.6 4.3-9.6 4.3z" fill="currentColor"/><path d="M6.6 10.4v4.7c0 1.9 2.4 3.4 5.4 3.4s5.4-1.5 5.4-3.4v-4.7" fill="currentColor" opacity=".55"/><path d="M21.6 8.3v6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-mega" viewBox="0 0 24 24"><path d="M3.4 9.4v5.2l11.4 5.2V4.2z" fill="currentColor"/><path d="M16.2 8.2h2.4a3.8 3.8 0 0 1 0 7.6h-2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.6 15.4v3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.8 2.2 5 13.6h5.6l-.9 8.2 8.9-11.6h-5.8z" fill="currentColor"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.6s6.8 7.1 6.8 11.2a6.8 6.8 0 0 1-13.6 0C5.2 9.7 12 2.6 12 2.6z" fill="currentColor"/><path d="M9 13.8a3 3 0 0 0 3 3" fill="none" stroke="#0a0906" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-hammer" viewBox="0 0 24 24"><path d="M14.2 3 21 9.8l-2.7 2.7-6.8-6.8z" fill="currentColor"/><path d="m12.2 8.4-8.9 8.9 3.5 3.5 8.9-8.9" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="m19.4 13.4.2-1.4-.2-1.4 1.9-1.4-1.7-2.9-2.2.8a7.6 7.6 0 0 0-2.5-1.5L14.5 3.2h-3.4l-.4 2.4a7.6 7.6 0 0 0-2.5 1.5l-2.2-.8L4.3 9.2 6.2 10.6l-.2 1.4.2 1.4-1.9 1.4 1.7 2.9 2.2-.8a7.6 7.6 0 0 0 2.5 1.5l.4 2.4h3.4l.4-2.4a7.6 7.6 0 0 0 2.5-1.5l2.2.8 1.7-2.9z" fill="currentColor"/><circle cx="12.8" cy="12" r="3.1" fill="#0a0906"/></symbol>
+  <symbol id="i-roller" viewBox="0 0 24 24"><rect x="2.6" y="3.6" width="12.6" height="5.4" rx="1.7" fill="currentColor"/><path d="M15.4 6.3h5.2v6.4h-8.4v2.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="10" y="14.8" width="4.4" height="6.6" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2.6v18.8M3.9 7.3l16.2 9.4M20.1 7.3 3.9 16.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="m8.6 4.4 3.4 3 3.4-3M8.6 19.6l3.4-3 3.4 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.2 3 7.3 7 9 4-1.7 7-4.8 7-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3 3 7z"/><path d="M21 3 10.5 13.5"/></symbol>
@@ -344,8 +344,11 @@ function $(s, r){ return (r||document).querySelector(s); }
 function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 function fmt(t){
   var s = esc(t);
+  s = s.replace(/^\s*-{3,}\s*$/gm, "");
+  s = s.replace(/^#{1,6}\s*(.+)$/gm, "<b>$1</b>");
   s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   s = s.replace(/^\s*[-*]\s+/gm, "• ");
+  s = s.replace(/\n{3,}/g, "\n\n");
   return s;
 }
 function readJSON(k, f){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : f; }catch(e){ return f; } }
@@ -377,8 +380,23 @@ function ensureFresh(){
 }
 
 /* cards */
+var COLORS = {
+  doctor:"#FF6B81", lawyer:"#EFCF7E", dev:"#4DA3FF", designer:"#B27BFF", accountant:"#4ED08A",
+  teacher:"#FF9F45", marketer:"#FFD24A", electrician:"#FFE27A", plumber:"#5FD3F3",
+  carpenter:"#D2A679", mechanic:"#B9BFC7", painter:"#2ED8C3", ac:"#8FB8E8"
+};
+function hexA(hex, a){
+  var h = String(hex||"#EFCF7E").replace("#","");
+  if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var n = parseInt(h, 16);
+  return "rgba(" + ((n>>16)&255) + "," + ((n>>8)&255) + "," + (n&255) + "," + a + ")";
+}
+function pcVars(id){
+  var c = COLORS[id] || "#EFCF7E";
+  return "--pc:" + c + ";--pcbg:" + hexA(c, .22) + ";--pcbr:" + hexA(c, .55) + ";--pcglow:" + hexA(c, .32);
+}
 function cardHTML(p){
-  return '<article class="prof' + (p.group === "craft" ? " craft-card" : "") + '" role="button" tabindex="0" data-id="' + p.id + '">'
+  return '<article class="prof' + (p.group === "craft" ? " craft-card" : "") + '" role="button" tabindex="0" data-id="' + p.id + '" style="' + pcVars(p.id) + '">'
     + '<span class="pic"><svg><use href="#' + p.icon + '"/></svg></span>'
     + '<b>' + esc(p.name) + '</b>'
     + '<span class="tag">' + esc(p.tag) + '</span>'
@@ -410,6 +428,7 @@ var current = null, busy = false;
 function openChat(id){
   current = PROFESSIONS.filter(function(p){ return p.id === id; })[0] || null;
   if(!current) return;
+  $("#chat-pic").setAttribute("style", pcVars(current.id));
   $("#chat-pic").innerHTML = '<svg><use href="#' + current.icon + '"/></svg>';
   $("#chat-name").textContent = current.name;
   $("#chat-tag").textContent = current.tag + " · ذاكرة منفصلة";
@@ -441,7 +460,7 @@ function paint(){
   box.innerHTML = list.map(function(m){
     if(m.role === "user") return '<div class="msg user"><div class="body">' + fmt(m.text) + '</div></div>';
     var d = current.warn ? discHTML() : "";
-    return '<div class="msg bot"><span class="av"><svg><use href="#' + current.icon + '"/></svg></span><div><div class="body">' + d + fmt(m.text) + '</div></div></div>';
+    return '<div class="msg bot"><span class="av" style="' + pcVars(current.id) + '"><svg><use href="#' + current.icon + '"/></svg></span><div><div class="body">' + d + fmt(m.text) + '</div></div></div>';
   }).join("");
   box.scrollTop = box.scrollHeight;
 }
