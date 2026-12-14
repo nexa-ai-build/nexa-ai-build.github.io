@@ -402,6 +402,21 @@
   }
   window.__nxShowAccount = showAccount;
 
+  function watchViews() {
+    if (window.__nxViewWatch) return;
+    window.__nxViewWatch = 1;
+    var a = document.getElementById("nx-app");
+    if (!a || !window.MutationObserver) return;
+    new MutationObserver(function () {
+      var v = a.getAttribute("data-nxview");
+      if (v === "home" || v === "account") return;
+      var hv = document.getElementById("view-home");
+      if (hv && hv.style.getPropertyValue("display")) hv.style.removeProperty("display");
+      var ac = document.getElementById("nx-account");
+      if (ac && ac.style.getPropertyValue("display")) ac.style.removeProperty("display");
+    }).observe(a, { attributes: true, attributeFilter: ["data-nxview"] });
+  }
+
   function bindOtherTabs() {
     if (window.__nxOtherTabs) return;
     window.__nxOtherTabs = 1;
@@ -471,6 +486,7 @@
     bindHomeTab();
     bindAccountTab();
     bindOtherTabs();
+    watchViews();
     buildAccount();
     paintAccount();
     patchAuthFetch();
@@ -486,6 +502,7 @@
     bindHomeTab();
     bindAccountTab();
     bindOtherTabs();
+    watchViews();
     buildAccount();
     paintAccount();
     wireComposer();
