@@ -1039,3 +1039,123 @@
   }
   setInterval(watchStudio, 2500);
 })();
+
+
+/* ===== NEXA credits: request form + my requests + privacy page (appended) ===== */
+(function () {
+  "use strict";
+  if (window.__nxCreditsUI) return;
+  window.__nxCreditsUI = 1;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function C() { return (window.NexaCloud && window.NexaCloud.config) || null; }
+  function TOK() { var s = window.NexaCloud && window.NexaCloud.session; return s && s.access_token; }
+  function UID() { var u = window.NexaCloud && window.NexaCloud.user; return u && u.id; }
+
+  /* ---------- privacy / terms ---------- */
+  var TERMS = [
+    ["إيه البيانات اللي بنحفظها", "بيانات حسابك (الإيميل)، محادثاتك مع NEXA، الملفات اللي بترفعها، الذاكرة (الحاجات اللي NEXA بيفتكرها عنك)، وسجل استخدام الرصيد."],
+    ["البيانات بتتحفظ فين", "على سيرفر سحابي عشان تلاقي محادثاتك من أي جهاز. مفتاح الموديل محفوظ على السيرفر ومش موجود في المتصفح."],
+    ["الرصيد", "كل رسالة بتخصم كريديت واحد، والخصم بيحصل على السيرفر. لما الرصيد يخلص بتظهرلك رسالة واضحة وتقدر تطلب زيادة من صفحة الرصيد."],
+    ["استخدام ممنوع", "ممنوع استخدام NEXA في أي حاجة مخالفة للقانون، أو محاولة اختراق الموقع أو حسابات تانية، أو توليد محتوى ضار أو مضلّل. لو حصل أي من ده بنوقف الحساب."],
+    ["حذف حسابك وبياناتك", "لطلب حذف حسابك وبياناتك، استخدم زر طلب حذف الحساب في صفحة حسابي. بننفذ الطلب وبنمسح بياناتك."],
+    ["تحديثات", "لو غيّرنا حاجة في الصفحة دي بنكتب التاريخ فوق، والاستمرار في الاستخدام بعدها معناه إنك موافق."]
+  ];
+  function openTerms() {
+    var old = document.getElementById("nx-terms"); if (old) old.remove();
+    var d = document.createElement("div");
+    d.id = "nx-terms";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto";
+    d.innerHTML = '<div style="max-width:540px;width:100%;background:#0b0b0b;border:1px solid rgba(239,207,126,.35);border-radius:16px;padding:18px;font:14px/1.75 Cairo,sans-serif;color:#eee">' +
+      '<div style="display:flex;align-items:center;margin-bottom:6px"><b style="color:#EFCF7E;font-size:17px">الشروط والخصوصية</b>' +
+      '<button type="button" id="nx-terms-x" style="margin-inline-start:auto;background:transparent;border:0;color:#EFCF7E;font-size:20px;cursor:pointer">×</button></div>' +
+      '<div style="opacity:.6;font-size:12px;margin-bottom:8px">آخر تحديث: 14 ديسمبر 2026</div>' +
+      TERMS.map(function(p){ return '<div style="margin:10px 0;border-top:1px solid rgba(239,207,126,.14);padding-top:10px"><b style="color:#EFCF7E">'+esc(p[0])+'</b><div style="opacity:.9">'+esc(p[1])+'</div></div>' }).join("") + "</div>";
+    document.body.appendChild(d);
+    d.addEventListener("click", function (e) { if (e.target === d) d.remove(); });
+    document.getElementById("nx-terms-x").addEventListener("click", function(){ d.remove(); });
+  }
+
+  /* ---------- credit request form ---------- */
+  function openForm() {
+    var old = document.getElementById("nx-credit-form"); if (old) old.remove();
+    var d = document.createElement("div");
+    d.id = "nx-credit-form";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto";
+    d.innerHTML = '<div style="max-width:460px;width:100%;background:#0b0b0b;border:1px solid rgba(239,207,126,.35);border-radius:16px;padding:18px;font:14px Cairo,sans-serif;color:#eee">' +
+      '<div style="display:flex;align-items:center;margin-bottom:12px"><b style="color:#EFCF7E;font-size:16px">اطلب زيادة رصيد</b>' +
+      '<button type="button" id="nx-cf-x" style="margin-inline-start:auto;background:transparent;border:0;color:#EFCF7E;font-size:20px;cursor:pointer">×</button></div>' +
+      '<label style="display:block;opacity:.8;margin-bottom:6px">الكمية (كريديت)</label>' +
+      '<input id="nx-cf-amount" type="number" min="1" step="1" value="50" style="width:100%;box-sizing:border-box;background:#141414;color:#eee;border:1px solid rgba(239,207,126,.3);border-radius:10px;padding:10px;font:14px Cairo,sans-serif;margin-bottom:12px">' +
+      '<label style="display:block;opacity:.8;margin-bottom:6px">ملاحظة (اختياري)</label>' +
+      '<textarea id="nx-cf-note" rows="3" style="width:100%;box-sizing:border-box;background:#141414;color:#eee;border:1px solid rgba(239,207,126,.3);border-radius:10px;padding:10px;font:14px Cairo,sans-serif"></textarea>' +
+      '<div id="nx-cf-msg" style="margin-top:10px;font-size:13px;color:#EFCF7E"></div>' +
+      '<button type="button" id="nx-cf-send" style="width:100%;margin-top:12px;background:#EFCF7E;color:#111;border:0;border-radius:10px;padding:11px;font:14px Cairo,sans-serif;font-weight:700;cursor:pointer">إرسال الطلب</button></div>';
+    document.body.appendChild(d);
+    d.addEventListener("click", function (e) { if (e.target === d) d.remove(); });
+    document.getElementById("nx-cf-x").addEventListener("click", function(){ d.remove(); });
+    document.getElementById("nx-cf-send").addEventListener("click", function () {
+      var msg = document.getElementById("nx-cf-msg");
+      var amount = parseInt(document.getElementById("nx-cf-amount").value, 10);
+      var note = document.getElementById("nx-cf-note").value.trim();
+      if (!amount || amount < 1) { msg.textContent = "اكتب كمية صحيحة (1 على الأقل)."; return; }
+      var c = C(), t = TOK(), uid = UID();
+      if (!c || !t || !uid) { msg.textContent = "لازم تسجل الدخول الأول."; return; }
+      msg.textContent = "جاري الإرسال...";
+      fetch(c.url + "/rest/v1/credit_requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: c.key, Authorization: "Bearer " + t, Prefer: "return=minimal" },
+        body: JSON.stringify({ user_id: uid, amount: amount, note: note || null, status: "pending" })
+      }).then(function (r) {
+        if (r.ok) {
+          msg.textContent = "تم إرسال الطلب وهنراجعه.";
+          var n = document.getElementById("nx-cf-note"); if (n) n.value = "";
+          loadMine();
+        } else {
+          return r.text().then(function (x) { msg.textContent = "مقدرتش أبعت الطلب: " + String(x).slice(0, 120); });
+        }
+      }).catch(function (e) { msg.textContent = "مقدرتش أبعت الطلب: " + String(e && e.message).slice(0, 80); });
+    });
+  }
+
+  /* ---------- my requests ---------- */
+  function loadMine() {
+    var box = document.getElementById("nx-myreq-list");
+    if (!box) return;
+    var c = C(), t = TOK(), uid = UID();
+    if (!c || !t || !uid) { box.textContent = "سجل الدخول عشان تشوف طلباتك."; return; }
+    fetch(c.url + "/rest/v1/credit_requests?select=amount,note,status,created_at&user_id=eq." + uid + "&order=created_at.desc&limit=10", {
+      headers: { apikey: c.key, Authorization: "Bearer " + t }
+    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+      if (!rows || !rows.length) { box.innerHTML = '<div style="opacity:.6;font-size:13px">مفيش طلبات لسه.</div>'; return; }
+      box.innerHTML = rows.map(function (x) {
+        var st = x.status === "pending" ? "قيد المراجعة" : (x.status === "approved" ? "تم" : (x.status === "rejected" ? "مرفوض" : x.status));
+        var col = x.status === "pending" ? "#EFCF7E" : (x.status === "approved" ? "#7ED9A0" : "#E08B8B");
+        return '<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(239,207,126,.12);font-size:13px">' +
+          '<b>' + esc(x.amount) + " كريديت</b>" +
+          '<span style="opacity:.6;flex:1">' + esc((x.note || "").slice(0, 40)) + "</span>" +
+          '<span style="color:' + col + '">' + esc(st) + "</span></div>";
+      }).join("");
+    }).catch(function () { box.textContent = "مقدرتش أقرأ الطلبات."; });
+  }
+
+  /* ---------- dashboard section ---------- */
+  function addSection() {
+    var v = document.getElementById("view-dashboard");
+    if (!v || document.getElementById("nx-credits-section")) return;
+    var box = document.createElement("div");
+    box.id = "nx-credits-section";
+    box.className = "card";
+    box.style.cssText = "margin:14px 12px;padding:14px;border:1px solid rgba(239,207,126,.25);border-radius:14px;background:#0b0b0b;font:14px Cairo,sans-serif;color:#eee";
+    box.innerHTML = '<b style="color:#EFCF7E;font-size:15px">الرصيد والطلبات</b>' +
+      '<div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap">' +
+      '<button type="button" id="nx-req-btn" style="background:#EFCF7E;color:#111;border:0;border-radius:10px;padding:9px 14px;font:13px Cairo,sans-serif;font-weight:700;cursor:pointer">اطلب زيادة رصيد</button>' +
+      '<button type="button" id="nx-terms-btn" style="background:transparent;color:#EFCF7E;border:1px solid rgba(239,207,126,.45);border-radius:10px;padding:9px 14px;font:13px Cairo,sans-serif;cursor:pointer">الشروط والخصوصية</button></div>' +
+      '<div style="opacity:.8;margin-bottom:6px">طلباتي</div><div id="nx-myreq-list" style="font-size:13px"></div>';
+    v.appendChild(box);
+    document.getElementById("nx-req-btn").addEventListener("click", openForm);
+    document.getElementById("nx-terms-btn").addEventListener("click", openTerms);
+    loadMine();
+  }
+  setInterval(addSection, 2000);
+})();
