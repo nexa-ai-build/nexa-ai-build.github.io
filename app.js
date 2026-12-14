@@ -1638,3 +1638,24 @@
   var n = 0;
   var iv = setInterval(function () { n++; install(); if (n > 40) clearInterval(iv); }, 500);
 })();
+
+
+/* ===== NEXA image tool: external service notice ===== */
+(function () {
+  "use strict";
+  if (window.__nxImgNotice) return;
+  window.__nxImgNotice = 1;
+  var TXT = "الوصف بيتبعت لخدمة توليد صور خارجية — متكتبش فيه بيانات شخصية.";
+  function add() {
+    var form = document.getElementById("studio-form");
+    if (!form) return;
+    if (document.getElementById("nx-img-notice")) return;
+    var p = document.createElement("p");
+    p.id = "nx-img-notice";
+    p.textContent = TXT;
+    p.style.cssText = "margin:8px 0 0;font:12px/1.6 Cairo,sans-serif;color:#bdb6a6";
+    var box = form.parentElement || form;
+    box.insertBefore(p, form.nextSibling);
+  }
+  setInterval(add, 1500);
+})();
