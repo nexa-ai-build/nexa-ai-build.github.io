@@ -1122,12 +1122,13 @@
   function loadMine() {
     var box = document.getElementById("nx-myreq-list");
     if (!box) return;
+    box.innerHTML = "";
     var c = C(), t = TOK(), uid = UID();
     if (!c || !t || !uid) { box.textContent = "سجل الدخول عشان تشوف طلباتك."; return; }
     fetch(c.url + "/rest/v1/credit_requests?select=amount,note,status,created_at&user_id=eq." + uid + "&order=created_at.desc&limit=10", {
       headers: { apikey: c.key, Authorization: "Bearer " + t }
     }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
-      if (!rows || !rows.length) { box.innerHTML = '<div style="opacity:.6;font-size:13px">مفيش طلبات لسه.</div>'; return; }
+      if (!rows || !rows.length) { box.innerHTML += '<div style="opacity:.6;font-size:13px">مفيش طلبات لسه.</div>'; return; }
       if (!rows.length) box.innerHTML = "";
       box.innerHTML += rows.map(function (x) {
         var st = x.status === "pending" ? "قيد المراجعة" : (x.status === "approved" ? "تم" : (x.status === "rejected" ? "مرفوض" : x.status));
