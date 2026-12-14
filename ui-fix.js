@@ -160,7 +160,7 @@
       if (e.id === "nx-credits" || e.closest && e.closest("#nx-credits")) continue;
       var t = (e.textContent || "").trim();
       if (!t || t.length > 120) continue;
-      if (e.children.length && !/المفتاح على السيرفر|المقترح لازم|ابدأ بسؤال|ابعت سؤال/.test(t)) continue;
+      if (e.children.length) continue;
       if (/المفتاح على السيرفر|المقترح لازم|متسجل في الإعدادات|مفتاح/.test(t)) {
         e.style.setProperty("display", "none", "important");
         continue;
