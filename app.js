@@ -1481,17 +1481,50 @@
   }, true);
 
   /* ---------- speech: speak + transcribe in the browser ---------- */
-  var lastSpoken = null;
+  function wavFromPcm(bytes, rate) {
+    var len = bytes.length;
+    var buf = new ArrayBuffer(44 + len);
+    var v = new DataView(buf);
+    function ws(off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+    ws(0, "RIFF"); v.setUint32(4, 36 + len, true); ws(8, "WAVE"); ws(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    ws(36, "data"); v.setUint32(40, len, true);
+    new Uint8Array(buf).set(bytes, 44);
+    return new Blob([buf], { type: "audio/wav" });
+  }
+
+  /* server-side TTS: works in any browser, no user key */
+  function speakServer(text) {
+    var NC = window.NexaCloud;
+    if (!NC || !NC.api) return Promise.reject(new Error("not_signed_in"));
+    return NC.api("/functions/v1/tools", { method: "POST", body: { action: "tts", text: String(text || "").slice(0, 900), voice: "Kore" } }).then(function (r) {
+      var b64 = r && r.audio;
+      if (!b64) throw new Error("no_audio");
+      var bin = atob(b64);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var rate = r.rate || 24000;
+      var blob = wavFromPcm(arr, rate);
+      var url = URL.createObjectURL(blob);
+      var info = { url: url, bytes: arr.length, rate: rate, seconds: arr.length / (rate * 2), mime: r.mimeType || "" };
+      window.__nxLastAudio = info;
+      try { var a = new Audio(url); a.play().catch(function () {}); window.__nxAudioEl = a; } catch (e) {}
+      return info;
+    });
+  }
+  window.__nxTts = speakServer;
+
   function speak(text) {
-    if (!window.speechSynthesis) { toast("النطق مش مدعوم في المتصفح ده."); return; }
-    var u = new SpeechSynthesisUtterance(text);
-    var vs = window.speechSynthesis.getVoices() || [];
-    var ar = vs.filter(function (v) { return /ar/i.test(v.lang); })[0];
-    if (ar) u.voice = ar;
-    u.lang = ar ? ar.lang : "ar-EG";
-    u.rate = 1;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
+    toast("بجهّز الصوت…");
+    speakServer(text).then(function (info) {
+      toast("بيشتغل — " + Math.round(info.seconds) + " ثانية");
+    }).catch(function (e) {
+      var msg = String(e && e.message || "");
+      if (/402/.test(msg)) toast("الرصيد خلص — مش قادر أطلع الصوت.");
+      else toast("مقدرش أطلع الصوت: " + msg.slice(0, 50));
+    });
   }
   function lastBotText() {
     var bots = document.querySelectorAll("#thread .msg.bot");
