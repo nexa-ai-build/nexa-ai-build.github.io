@@ -777,13 +777,21 @@
       var d = document.createElement("div");
       d.className = "msg " + (m.role === "assistant" ? "bot" : "user");
       d.setAttribute("data-nx-restored", "1");
-      var att = window.__nxAttFor ? window.__nxAttFor(txt) : null;
-      if (att) {
+      if (m.att_name) {
         var chip = document.createElement("div");
         chip.className = "att";
-        chip.innerHTML = '<svg class="ic"><use href="#i-' + (att.kind === "image" ? "image" : att.kind === "video" ? "video" : "pdf") + '"/></svg>';
-        chip.appendChild(document.createTextNode(att.name));
+        chip.innerHTML = '<svg class="ic"><use href="#i-' + (m.att_kind === "image" ? "image" : m.att_kind === "video" ? "video" : "pdf") + '"/></svg>';
+        chip.appendChild(document.createTextNode(m.att_name));
         d.appendChild(chip);
+        if (m.att_kind === "image" && m.att_path && window.__nxSigned) {
+          window.__nxSigned(m.att_path).then(function (u) {
+            if (!u) return;
+            var im = document.createElement("img");
+            im.src = u; im.alt = m.att_name || "";
+            im.style.cssText = "display:block;max-width:220px;border-radius:10px;margin-top:6px";
+            d.appendChild(im);
+          }).catch(function(){});
+        }
       }
       var tx = document.createElement("div");
       tx.textContent = txt;
@@ -801,7 +809,7 @@
     NC.api("/rest/v1/messages?select=conversation_id&order=created_at.desc&limit=1").then(function (last) {
       var id = last && last[0] && last[0].conversation_id;
       if (!id) return;
-      return NC.api("/rest/v1/messages?select=role,content&conversation_id=eq." + id + "&order=created_at.asc&limit=40").then(function (ms) {
+      return NC.api("/rest/v1/messages?select=role,content,att_kind,att_name,att_path&conversation_id=eq." + id + "&order=created_at.asc&limit=40").then(function (ms) {
         cached = ms || [];
         paint();
       });
@@ -1199,54 +1207,6 @@
 })();
 
 
-/* ===== NEXA attachment memory: keep attachment chips across reloads ===== */
-(function () {
-  "use strict";
-  if (window.__nxAttMem) return;
-  window.__nxAttMem = 1;
-  var KEY = "nexa.attmap";
-  function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
-  function save(list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(-40))); } catch (e) {} }
-
-  window.__nxAttFor = function (txt) {
-    var t = String(txt || "").trim().slice(0, 80);
-    if (!t) return null;
-    var list = load();
-    for (var i = list.length - 1; i >= 0; i--) { if (list[i].t === t) return list[i]; }
-    return null;
-  };
-
-  function scan() {
-    var th = document.getElementById("thread");
-    if (!th) return;
-    var msgs = th.querySelectorAll(".msg.user");
-    Array.prototype.forEach.call(msgs, function (m) {
-      var chip = m.querySelector(".att");
-      if (!chip) return;
-      if (m.getAttribute("data-nx-attseen")) return;
-      m.setAttribute("data-nx-attseen", "1");
-      var name = (chip.textContent || "").trim();
-      var use = chip.querySelector("use");
-      var href = use ? (use.getAttribute("href") || "") : "";
-      var kind = /image/.test(href) ? "image" : (/video/.test(href) ? "video" : "pdf");
-      var clone = m.cloneNode(true);
-      var c2 = clone.querySelector(".att"); if (c2) c2.remove();
-      var txt = (clone.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
-      if (!name || !txt) return;
-      var list = load();
-      list.push({ t: txt, name: name, kind: kind, ts: Date.now() });
-      save(list);
-    });
-  }
-  setInterval(scan, 1200);
-  var obs = new MutationObserver(scan);
-  var iv = setInterval(function () {
-    var th = document.getElementById("thread");
-    if (th) { obs.observe(th, { childList: true, subtree: true }); clearInterval(iv); }
-  }, 800);
-})();
-
-
 /* ===== NEXA keep the user's bubble when a conversation starts (app wipes it at 2 msgs) ===== */
 (function () {
   "use strict";
@@ -1297,5 +1257,130 @@
     var firstBot = th.querySelector(".msg.bot");
     if (firstBot && firstBot.parentElement === th) th.insertBefore(d, firstBot);
     else th.appendChild(d);
+  }
+})();
+
+
+/* ===== NEXA attachments stored in the DB (storage + messages.att_*) ===== */
+(function () {
+  "use strict";
+  if (window.__nxAttDb) return;
+  window.__nxAttDb = 1;
+
+  var OK_TYPES = { "image/png": "image", "image/jpeg": "image", "image/webp": "image", "image/gif": "image", "application/pdf": "pdf", "text/plain": "txt" };
+  var MAX = 10 * 1024 * 1024;
+  var pending = null, pendingText = null;
+
+  function cfg() { return (window.NexaCloud && window.NexaCloud.config) || null; }
+  function tok() { var s = window.NexaCloud && window.NexaCloud.session; return s && s.access_token; }
+  function uid() { var s = window.NexaCloud && window.NexaCloud.session; return (s && s.user && s.user.id) || (window.NexaCloud && window.NexaCloud.user && window.NexaCloud.user.id); }
+  function toast(t) { var el = document.getElementById("toast"); if (!el) return; el.textContent = t; el.classList.add("show"); clearTimeout(el.__nxT); el.__nxT = setTimeout(function () { el.classList.remove("show"); }, 3200); }
+
+  function upload(file) {
+    var c = cfg(), t = tok(), u = uid();
+    if (!c || !t || !u) return Promise.reject(new Error("not_signed_in"));
+    var safe = String(file.name || "file").replace(/[^\w.\-]+/g, "_").slice(-40);
+    var path = u + "/" + Date.now() + "-" + safe;
+    var url = c.url + "/storage/v1/object/nexa-files/" + path;
+    var hdrs = {};
+    hdrs.apikey = c.key;
+    hdrs.Authorization = "Bearer " + t;
+    hdrs["Content-Type"] = file.type || "application/octet-stream";
+    var opts = {};
+    opts.method = "POST";
+    opts.headers = hdrs;
+    opts.body = file;
+    return fetch(url, opts).then(function (r) {
+      if (r.ok) return { path: path };
+      return r.text().then(function (x) { throw new Error("upload_" + r.status + ":" + String(x).slice(0, 90)); });
+    });
+  }
+
+  /* sign a private object for display */
+  window.__nxSigned = function (path) {
+    var c = cfg(), t = tok();
+    if (!c || !t || !path) return Promise.resolve("");
+    var url = c.url + "/storage/v1/object/sign/nexa-files/" + path;
+    var hdrs = {};
+    hdrs.apikey = c.key;
+    hdrs.Authorization = "Bearer " + t;
+    hdrs["Content-Type"] = "application/json";
+    var opts = {};
+    opts.method = "POST";
+    opts.headers = hdrs;
+    opts.body = JSON.stringify({ expiresIn: 600 });
+    return fetch(url, opts).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var su = d && (d.signedURL || d.signedUrl);
+      return su ? (c.url + "/storage/v1" + su) : "";
+    }).catch(function () { return ""; });
+  };
+
+  /* intercept the file choice: validate, upload, remember */
+  document.addEventListener("change", function (ev) {
+    var inp = ev.target;
+    if (!inp || inp.id !== "file-input") return;
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    var kind = OK_TYPES[f.type];
+    if (!kind) {
+      ev.stopImmediatePropagation();
+      inp.value = "";
+      pending = null;
+      if (/^video\//.test(f.type)) toast("الفيديو مش مدعوم دلوقتي — ارفع صورة أو PDF.");
+      else toast("نوع الملف مش مدعوم. المسموح: صورة (png/jpeg/webp/gif) أو PDF أو نص.");
+      return;
+    }
+    if (f.size > MAX) {
+      ev.stopImmediatePropagation();
+      inp.value = "";
+      pending = null;
+      toast("الملف أكبر من 10 ميجا.");
+      return;
+    }
+    pending = { kind: kind, name: f.name };
+    upload(f).then(function (res) {
+      pending.path = res.path;
+    }).catch(function (e) {
+      pending = null;
+      toast("مقدرش يرفع الملف: " + String(e && e.message).slice(0, 60));
+    });
+  }, true);
+
+  /* remember the text that goes with it */
+  document.addEventListener("submit", function (ev) {
+    if (!ev.target || ev.target.id !== "chatbar") return;
+    var inp = document.getElementById("chat-input");
+    pendingText = inp ? String(inp.value || "").trim() : "";
+    if (!pending || !pending.path) return;
+    var att = pending;
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      if (tries > 12) { clearInterval(iv); return; }
+      save(att, iv);
+    }, 1800);
+  }, true);
+
+  function save(att, iv) {
+    var NC = window.NexaCloud;
+    if (!NC || !NC.api) return;
+    NC.api("/rest/v1/messages?select=conversation_id&order=created_at.desc&limit=1").then(function (last) {
+      var cid = last && last[0] && last[0].conversation_id;
+      if (!cid) return;
+      return NC.api("/rest/v1/messages?select=id,content,att_path&conversation_id=eq." + cid + "&role=eq.user&order=created_at.desc&limit=3").then(function (rows) {
+        var target = null;
+        for (var i = 0; i < (rows || []).length; i++) {
+          var r = rows[i];
+          if (r.att_path) continue;
+          var body = String(r.content || "");
+          if (!pendingText || body.indexOf(pendingText.slice(0, 20)) !== -1 || pendingText.indexOf(body.slice(0, 20)) !== -1) { target = r; break; }
+        }
+        if (!target) return;
+        return NC.api("/rest/v1/messages?id=eq." + target.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: { att_kind: att.kind, att_name: att.name, att_path: att.path } }).then(function () {
+          clearInterval(iv);
+          pending = null;
+        });
+      });
+    }).catch(function () {});
   }
 })();
