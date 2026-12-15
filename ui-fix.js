@@ -1901,7 +1901,6 @@
       var t = el.textContent || "";
       var n = t;
       if (n.indexOf("مفاحية") !== -1) n = n.split("ومفاحية").join("ومفعّلة").split("مفاحية").join("مفعّلة");
-      if (n.indexOf("وفاضية") !== -1) n = n.split("شغالة وفاضية").join("شغالة ومفعّلة");
       if (/gemini-3\.5-flash-lite/i.test(n)) n = n.replace(/gemini-3\.5-flash-lite/gi, "NEXA Engine");
       if (n !== t) el.textContent = n;
     }
@@ -1944,7 +1943,7 @@
         continue;
       }
       var n = t;
-      if (n.indexOf("مفيش سيرفر سحابي") !== -1 || n.indexOf("على جهازك") !== -1) n = "Supabase + Cloudflare";
+      if (n.indexOf("مفيش سيرفر سحابي") !== -1 || n.indexOf("على جهازك") !== -1) n = "Supabase";
       if (n.indexOf("12 أداة على Gemini") !== -1) n = "12 أداة جاهزة";
       if (n !== t) el.textContent = n;
     }
@@ -2152,4 +2151,54 @@
   }
   setInterval(pin, 700);
   document.addEventListener("click", function () { setTimeout(pin, 300); }, true);
+})();
+
+/* ===== v95: the layers card states the facts, not promises ===== */
+(function () {
+  "use strict";
+  if (window.__nxV95) return;
+  window.__nxV95 = 1;
+
+  function rowValue(l, label) {
+    var rows = [].slice.call(l.children);
+    for (var i = 0; i < rows.length; i++) {
+      var leaves = [].slice.call(rows[i].querySelectorAll("*")).filter(function (e) { return !e.children.length; });
+      if (!leaves.length) continue;
+      if ((leaves[0].textContent || "").trim() === label) return leaves[leaves.length - 1];
+    }
+    return null;
+  }
+
+  function fix() {
+    var l = document.getElementById("layers");
+    if (!l) return;
+    var card = l;
+    while (card && !(card.classList && card.classList.contains("card"))) card = card.parentElement;
+
+    var mem = 0, on = true;
+    try { mem = (JSON.parse(localStorage.getItem("nexa.memory") || "[]") || []).length; } catch (e) {}
+    try { var st = JSON.parse(localStorage.getItem("nexa.settings") || "{}"); if (st && st.memory === false) on = false; } catch (e) {}
+
+    var mv = rowValue(l, "الذاكرة");
+    if (mv) {
+      var want = !on ? "متوقفة" : (mem > 0 ? mem + " معلومة محفوظة" : "0 معلومة محفوظة");
+      if ((mv.textContent || "").trim() !== want) mv.textContent = want;
+    }
+    var sv = rowValue(l, "السيرفر");
+    if (sv && /Cloudflare/.test(sv.textContent || "")) sv.textContent = "Supabase";
+    var hv = rowValue(l, "الحماية");
+    if (hv) {
+      var w2 = "المفتاح على السيرفر — أو في المتصفح لو حطيته بنفسك";
+      if ((hv.textContent || "").trim() !== w2) hv.textContent = w2;
+    }
+    if (card && !document.getElementById("nx-mem-note")) {
+      var p = document.createElement("p");
+      p.id = "nx-mem-note";
+      p.textContent = "الذاكرة بتتحفظ في المتصفح على الجهاز ده.";
+      p.style.cssText = "margin:10px 0 0;font:400 12px/1.7 Cairo,sans-serif;color:#9d968a";
+      card.appendChild(p);
+    }
+  }
+  setInterval(fix, 700);
+  document.addEventListener("click", function () { setTimeout(fix, 400); }, true);
 })();
