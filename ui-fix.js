@@ -58,6 +58,17 @@
     "body.nx-app-open main.main,body.nx-app-open nav.mnav,body.nx-app-open aside.side{display:none !important}" +
     "svg.sprite{position:absolute !important;width:0 !important;height:0 !important;overflow:hidden !important}" +
     ".nxa-note{font-size:12px;line-height:1.8;color:#9a9a9a;margin:6px 0 0}" +
+    "#topbar{display:flex !important;align-items:center;justify-content:space-between;gap:10px;--ink:#F8F1E3;--grad-gold:linear-gradient(160deg,#FFF3D2,#F3D68A 40%,#EAA853 70%,#F8E7B8);height:76px !important;min-height:76px;margin:0 12px 0 !important;padding:8px 54px 4px 14px !important;border:1px solid rgba(239,207,126,.45) !important;border-radius:16px !important;background:linear-gradient(180deg,rgba(20,17,10,.94),rgba(8,8,8,.9)) !important;position:sticky !important;top:0;z-index:40 !important}" +
+    "#topbar .brand{color:#F8F1E3 !important;min-width:0;height:44px;display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:10px !important;width:auto !important}" +
+    "#topbar .brand-mark{order:1 !important}" +
+    "#topbar .brand-txt{order:2 !important}" +
+    "#topbar .brand-mark{width:30px;height:30px;flex:0 0 auto;position:static !important;transform:none !important;margin:0 !important;align-self:center !important}" +
+    "#topbar .brand-mark svg{width:24px !important;height:24px !important}" +
+    "#topbar .brand-txt{display:flex;flex-direction:column;justify-content:center;line-height:1.15;gap:1px}" +
+    "#topbar .brand-name{color:#F8F1E3 !important;-webkit-text-fill-color:#F8F1E3 !important;opacity:1 !important;font-size:15px !important}" +
+    "#topbar .brand-name i{background:none !important;-webkit-background-clip:border-box !important;background-clip:border-box !important;color:#EFCF7E !important;-webkit-text-fill-color:#EFCF7E !important;opacity:1 !important}" +
+    "#topbar .brand small{color:#9c9c9c !important;font-size:9.5px !important}" +
+    "#nx-app .close-app{top:25px !important;right:14px !important;left:auto !important;inset-inline-start:auto !important;z-index:60 !important}" +
     "body.nxc-open #nxc-toggle,body:has(#nxc-card.open) #nxc-toggle{visibility:hidden !important}" +
     "#nx-app[data-nxview=\"account\"] .views{display:none !important}" +
     "#nx-app[data-nxview=\"account\"] #topbar,#nx-app[data-nxview=\"tools\"] #topbar{display:flex !important}" +
@@ -480,7 +491,6 @@
       '<button type="button" class="nxa-btn nxa-only-out" id="nxa-login">تسجيل الدخول</button>' +
       '<div class="nxa-card nxa-only-in" id="nxa-recharge-box">' +
       '<p class="nxa-k">شحن الرصيد</p>' +
-      '<p class="nxa-v" id="nxa-recharge-balance">—</p>' +
       '<p class="nxa-note">الشحن بيتم بالطلب.</p>' +
       "</div>" +
       '<button type="button" class="nxa-btn ghost nxa-only-in" id="nxa-out">خروج من الحساب</button>' +
@@ -522,13 +532,7 @@
     }
     var st = document.getElementById("nxa-status");
     if (st) st.textContent = u ? "متصل" : "غير متصل";
-    var rb = document.getElementById("nxa-recharge-balance");
-    if (rb) {
-      var bal = document.getElementById("nxa-credits");
-      var btxt = bal ? (bal.textContent || "").trim() : "";
-      if (!btxt || btxt === "—") btxt = "0 · free";
-      if ((rb.textContent || "").trim() !== btxt) rb.textContent = btxt;
-    }
+
   }
 
   function showAccount() {
