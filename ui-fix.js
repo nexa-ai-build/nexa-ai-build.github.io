@@ -793,6 +793,16 @@
       else t.classList.remove("active");
     }
   }
+  function repairView() {
+    var a = app();
+    if (!a) return;
+    if (a.hasAttribute("hidden")) return;
+    if (!document.body.classList.contains("nx-app-open")) return;
+    if (a.hasAttribute("data-nxview")) return;
+    a.setAttribute("data-nxview", "home");
+    syncTabs();
+  }
+
   function wireChatBack() {
     if (window.__nxChatBack) return;
     window.__nxChatBack = 1;
@@ -817,7 +827,7 @@
     window.__nxTabSync = 1;
     var a = app();
     if (a && window.MutationObserver) {
-      try { new MutationObserver(syncTabs).observe(a, { attributes: true, attributeFilter: ["data-nxview"] }); } catch (e) {}
+      try { new MutationObserver(function () { syncTabs(); setTimeout(repairView, 80); }).observe(a, { attributes: true, attributeFilter: ["data-nxview", "hidden"] }); } catch (e) {}
     }
     document.addEventListener("click", function () { setTimeout(syncTabs, 0); setTimeout(syncTabs, 150); }, true);
     syncTabs();
