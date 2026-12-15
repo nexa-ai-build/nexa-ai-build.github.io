@@ -1531,10 +1531,12 @@
 
   /* the back arrow in the account header is a dead end next to the bottom nav */
   function hideBackArrow() {
-    var a = document.getElementById("nx-app");
-    if (!a) return;
-    var bs = a.querySelectorAll(".close-app");
-    for (var i = 0; i < bs.length; i++) if (bs[i].style.display !== "none") bs[i].style.display = "none";
+    var bs = document.querySelectorAll(".close-app");
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      var r = b.getBoundingClientRect();
+      if (r.width && r.top < 70 && b.style.display !== "none") b.style.display = "none";
+    }
   }
 
   var busy = false;
