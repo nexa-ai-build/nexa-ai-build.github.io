@@ -1771,6 +1771,7 @@
   window.__nxV84 = 1;
   window.__nxV85 = 1;
   window.__nxV86 = 1;
+  window.__nxV87 = 1;
 
   var st = document.createElement("style");
   st.id = "nx-v79";
@@ -1792,7 +1793,7 @@
     '#nx-app .hero, #nx-app .trust, #nx-app .foot{max-width:100% !important}',
     '#nx-app .hdr{display:none !important}',
     '#nx-app .mhead{display:flex !important;align-items:center !important;justify-content:space-between !important;flex-direction:row-reverse !important;direction:rtl !important}',
-    '#nx-app .mhead .m-brand{direction:rtl !important;display:flex !important;align-items:center !important;gap:8px !important}',
+    '#nx-app .mhead .m-brand{direction:rtl !important}',
     '#nx-app{padding-bottom:78px !important}',
     '#nx-app #views, #nx-app #mhome{padding-bottom:78px !important}',
     '}'
