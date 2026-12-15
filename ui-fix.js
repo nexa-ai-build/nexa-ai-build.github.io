@@ -2202,3 +2202,17 @@
   setInterval(fix, 700);
   document.addEventListener("click", function () { setTimeout(fix, 400); }, true);
 })();
+
+/* ===== v97: warm the chat function at load so the first message is not stuck on a cold start ===== */
+(function () {
+  "use strict";
+  if (window.__nxV97) return;
+  window.__nxV97 = 1;
+  function warm() {
+    try {
+      fetch("https://generativelanguage.googleapis.com/v1beta/models", { headers: { "x-goog-api-key": "server" } }).catch(function () {});
+    } catch (e) {}
+  }
+  if (document.readyState === "complete") setTimeout(warm, 900);
+  else window.addEventListener("load", function () { setTimeout(warm, 900); });
+})();
