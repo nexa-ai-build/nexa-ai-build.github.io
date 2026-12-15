@@ -1909,3 +1909,46 @@
   setInterval(fixLayers, 800);
   document.addEventListener("click", function () { setTimeout(fixLayers, 500); }, true);
 })();
+
+/* ===== v90: layers card is for signed-in owners only, and its rows tell the truth ===== */
+(function () {
+  "use strict";
+  if (window.__nxV90) return;
+  window.__nxV90 = 1;
+
+  function rowOf(leaf, host) {
+    var p = leaf;
+    while (p && p !== host && p.parentElement !== host) p = p.parentElement;
+    return (p && p !== host) ? p : null;
+  }
+
+  function fixLayersCard() {
+    var l = document.getElementById("layers");
+    if (!l) return;
+    var card = l;
+    while (card && !(card.classList && card.classList.contains("card"))) card = card.parentElement;
+    var NC = window.NexaCloud;
+    var signed = !!(NC && NC.user);
+    if (card) card.style.display = signed ? "" : "none";
+    if (!signed) return;
+
+    var nodes = [].slice.call(l.querySelectorAll("*"));
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children.length) continue;
+      var t = el.textContent || "";
+      if (t.indexOf("مفتاح مسجل") !== -1 || t.indexOf("مفيش مفتاح") !== -1) {
+        var row = rowOf(el, l);
+        if (row) row.style.display = "none";
+        else el.textContent = "";
+        continue;
+      }
+      var n = t;
+      if (n.indexOf("مفيش سيرفر سحابي") !== -1 || n.indexOf("على جهازك") !== -1) n = "Supabase + Cloudflare";
+      if (n.indexOf("12 أداة على Gemini") !== -1) n = "12 أداة جاهزة";
+      if (n !== t) el.textContent = n;
+    }
+  }
+  setInterval(fixLayersCard, 800);
+  document.addEventListener("click", function () { setTimeout(fixLayersCard, 500); }, true);
+})();
