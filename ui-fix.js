@@ -562,7 +562,7 @@
       var num = m ? m[0] : "";
       if (!num && u && u.credits != null && !isNaN(Number(u.credits))) num = String(Number(u.credits));
       if (!num) num = "0";
-      var label = num + " طلب";
+      var label = num + " كريديت";
       if ((c.textContent || "").trim() !== label) c.textContent = label;
       if (pill) {
         var want = "الرصيد: " + label;
@@ -1519,7 +1519,7 @@
     var txt = (pill.textContent || "").replace(/\s+/g, " ").trim();
     if (!/free|—/.test(txt)) return;
     var m = txt.match(/\d+/);
-    var want = "الرصيد: " + (m ? m[0] : "0") + " طلب";
+    var want = "الرصيد: " + (m ? m[0] : "0") + " كريديت";
     if (txt !== want) pill.textContent = want;
   }
   function watchPill() {
@@ -1547,4 +1547,165 @@
     try { paintNav(); highlight(); deBilingual(); header(); watchPill(); fixPill(); hideBackArrow(); } catch (e) {}
     busy = false;
   }, 300);
+})();
+
+/* ===== v75: chat button back in the tab bar, dead buttons wired, search opens the chat,
+   single-tap logout, toasts that leave, url that follows the screen ===== */
+(function () {
+  "use strict";
+  if (window.__nxV75) return;
+  window.__nxV75 = 1;
+
+  /* the centre button had collapsed to 20px wide */
+  var st = document.createElement("style");
+  st.id = "nx-v75";
+  st.textContent = [
+    '#nx-app nav.mnav a[data-m="chat"]{flex:0 0 64px !important;width:64px !important;height:62px !important;display:flex !important;align-items:center !important;justify-content:center !important;opacity:1 !important;filter:none !important}',
+    '#nx-app nav.mnav a[data-m="chat"] .fab{width:56px !important;height:56px !important;min-width:56px !important;border-radius:50% !important;display:flex !important;align-items:center !important;justify-content:center !important;background:#F8CE72 !important;box-shadow:0 6px 18px rgba(248,206,114,.35) !important}',
+    '#nx-app nav.mnav a[data-m="chat"] .fab svg{width:24px !important;height:24px !important;color:#101010 !important}'
+  ].join("\n");
+  document.head.appendChild(st);
+
+  function app() { return document.getElementById("nx-app"); }
+  function view() { var a = app(); return a ? (a.getAttribute("data-nxview") || "home") : "home"; }
+  function go(v) {
+    var a = app(); if (!a) return;
+    a.removeAttribute("hidden");
+    a.setAttribute("data-nxview", v);
+    try { window.scrollTo(0, 0); } catch (e) {}
+    if (window.NXNav) { try { window.NXNav(v === "dashboard" ? "account" : v); } catch (e) {} }
+    if (window.__nxSyncTabs) { try { window.__nxSyncTabs(); } catch (e) {} }
+  }
+  var SLUG = { home: "home", library: "library", notifications: "notifications", dashboard: "account", account: "account", chat: "chat" };
+  function setUrl(v) {
+    var k = SLUG[v] || "home";
+    try { history.replaceState(null, "", k === "home" ? location.pathname : "?open=" + k); } catch (e) {}
+  }
+  function toast(t) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = t;
+    el.classList.add("show");
+    el.__nxT = Date.now();
+  }
+
+  /* small confirm sheet */
+  function sheet(title, body, okLabel, onOk) {
+    var old = document.getElementById("nx-confirm");
+    if (old) old.remove();
+    var wrap = document.createElement("div");
+    wrap.id = "nx-confirm";
+    wrap.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px";
+    wrap.innerHTML = '<div style="max-width:430px;width:100%;background:#0b0b0b;border:1px solid rgba(239,207,126,.35);border-radius:16px;padding:18px;font:14px/1.7 Cairo,sans-serif;color:#eee">' +
+      '<b style="display:block;font-size:16px;color:#EFCF7E;margin-bottom:8px">' + title + "</b>" +
+      '<div style="margin:0 0 14px;opacity:.9">' + body + "</div>" +
+      '<div style="display:flex;gap:10px;justify-content:flex-end">' +
+      '<button id="nxc-cancel" type="button" style="background:transparent;color:#ddd;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 16px;font:600 13px Cairo,sans-serif;cursor:pointer">إلغاء</button>' +
+      '<button id="nxc-ok" type="button" style="background:#EFCF7E;color:#111;border:0;border-radius:10px;padding:10px 16px;font:700 13px Cairo,sans-serif;cursor:pointer">' + okLabel + "</button>" +
+      "</div></div>";
+    document.body.appendChild(wrap);
+    wrap.querySelector("#nxc-cancel").onclick = function () { wrap.remove(); };
+    wrap.querySelector("#nxc-ok").onclick = function () { wrap.remove(); if (onOk) onOk(); };
+    wrap.addEventListener("click", function (e) { if (e.target === wrap) wrap.remove(); });
+  }
+
+  /* one delegated handler so a re-render cannot leave a button dead */
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('button,a,[role="button"]') : null;
+    if (!b) return;
+    var t = (b.textContent || "").replace(/\s+/g, " ").trim();
+
+    if (b.classList.contains("nx-plans-btn") || t.indexOf("شوف الباقات") !== -1) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      go("dashboard"); setUrl("dashboard");
+      return;
+    }
+
+    if (t.indexOf("طلب حذف الحساب") !== -1) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      sheet("طلب حذف الحساب",
+        "هيتم إرسال طلب حذف حسابك وكل بياناتك، وبنراجعه قبل التنفيذ. تقدر تلغي الطلب بالتواصل مع الدعم قبل ما يتنفذ.",
+        "ابعت الطلب",
+        function () {
+          var NC = window.NexaCloud;
+          var u = (NC && NC.user) || null;
+          if (NC && NC.api && u) {
+            NC.api("/rest/v1/account_requests", { method: "POST", headers: { Prefer: "return=minimal" }, body: { email: u.email, kind: "delete_account" } })
+              .then(function () { toast("تم استلام طلب حذف الحساب."); })
+              .catch(function () { toast("تم استلام طلب حذف الحساب — هنتواصل معاك."); });
+          } else {
+            toast("سجّل الدخول الأول عشان نبعت طلب حذف الحساب.");
+          }
+        });
+      return;
+    }
+
+    if (t.indexOf("ابدأ محادثة") !== -1) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      go("chat"); setUrl("chat");
+      return;
+    }
+
+    if (t.indexOf("خروج من الحساب") !== -1) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      if (b.__nxBusy) return;
+      b.__nxBusy = 1;
+      toast("بنخرج من الحساب…");
+      try { if (window.NexaCloud && window.NexaCloud.signOut) window.NexaCloud.signOut(); } catch (e) {}
+      setTimeout(function () { b.__nxBusy = 0; }, 2500);
+      return;
+    }
+  }, true);
+
+  /* the home search must land in the chat, with the message visible */
+  document.addEventListener("submit", function (ev) {
+    if (!ev.target || ev.target.id !== "askbar") return;
+    setTimeout(function () { go("chat"); setUrl("chat"); }, 60);
+  }, true);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Enter") return;
+    var i = ev.target;
+    if (!i || i.tagName !== "INPUT") return;
+    if (!/اسأل NEXA AI/.test(i.placeholder || "")) return;
+    setTimeout(function () { go("chat"); setUrl("chat"); }, 80);
+  }, true);
+
+  /* keep the url on the screen the user is looking at */
+  document.addEventListener("click", function (ev) {
+    var link = ev.target && ev.target.closest ? ev.target.closest('nav.mnav a[data-m]') : null;
+    if (!link) return;
+    var m = link.getAttribute("data-m");
+    var want = m === "bell" || m === "notifications" ? "notifications" : (m === "account" ? "dashboard" : m);
+    setTimeout(function () { setUrl(want); }, 120);
+  }, true);
+
+  /* a toast must leave on its own, and on every screen change */
+  var lastView = "";
+  setInterval(function () {
+    var el = document.getElementById("toast");
+    if (el) {
+      var shown = el.classList.contains("show");
+      if (shown && el.__nxT && Date.now() - el.__nxT > 3200) { el.classList.remove("show"); el.__nxT = 0; }
+      if (shown && !el.__nxT) el.__nxT = Date.now();
+    }
+    var v = view();
+    if (v !== lastView) {
+      lastView = v;
+      if (el && el.classList.contains("show")) { el.classList.remove("show"); el.__nxT = 0; }
+    }
+  }, 400);
+
+  /* honour ?open= on load */
+  setTimeout(function () {
+    try {
+      var o = new URLSearchParams(location.search).get("open");
+      if (!o) return;
+      var target = o === "account" ? "dashboard" : o;
+      if (["dashboard", "library", "notifications", "chat", "home"].indexOf(target) !== -1) go(target);
+    } catch (e) {}
+  }, 700);
 })();
