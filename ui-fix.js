@@ -2273,6 +2273,8 @@
     '#nx-app #views{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px)) !important}',
     '#nx-app.nx-chatmode[data-nxview="chat"] #views{padding-bottom:0 !important}',
     '#nx-app nav.mnav{position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;z-index:60 !important}',
+    '#nx-app .sects{grid-template-columns:repeat(3,minmax(0,1fr)) !important}',
+    '#nx-app .sects>*{min-width:0 !important}',
     'html,body{overflow-x:hidden !important}',
     '#nx-app{overflow-x:hidden !important}'
   ].join("");
