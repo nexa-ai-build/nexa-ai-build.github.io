@@ -1557,6 +1557,7 @@
   window.__nxV75 = 1;
   window.__nxV76 = 1;
   window.__nxV77 = 1;
+  window.__nxV78 = 1;
 
   /* the centre button had collapsed to 20px wide */
   var st = document.createElement("style");
@@ -1591,6 +1592,13 @@
     el.__nxT = Date.now();
   }
 
+  /* go through the bottom nav so every entry point lands on the same screen */
+  function navTo(key) {
+    var link = document.querySelector('nav.mnav a[data-m="' + key + '"]');
+    if (link) { link.click(); return; }
+    go(key === "account" ? "dashboard" : key);
+  }
+
   /* small confirm sheet */
   function sheet(title, body, okLabel, onOk) {
     var old = document.getElementById("nx-confirm");
@@ -1620,7 +1628,7 @@
     if (b.classList.contains("nx-plans-btn") || t.indexOf("شوف الباقات") !== -1) {
       ev.preventDefault(); ev.stopPropagation();
       if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-      go("dashboard"); setUrl("dashboard");
+      navTo("account");
       return;
     }
 
@@ -1647,7 +1655,7 @@
     if (t.indexOf("ابدأ محادثة") !== -1) {
       ev.preventDefault(); ev.stopPropagation();
       if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-      go("chat"); setUrl("chat");
+      navTo("chat");
       return;
     }
 
