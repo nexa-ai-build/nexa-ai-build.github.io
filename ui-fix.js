@@ -1555,6 +1555,7 @@
   "use strict";
   if (window.__nxV75) return;
   window.__nxV75 = 1;
+  window.__nxV76 = 1;
 
   /* the centre button had collapsed to 20px wide */
   var st = document.createElement("style");
@@ -1695,6 +1696,7 @@
     var v = view();
     if (v !== lastView) {
       lastView = v;
+      setUrl(v);
       if (el && el.classList.contains("show")) { el.classList.remove("show"); el.__nxT = 0; }
     }
   }, 400);
