@@ -1750,3 +1750,43 @@
     } catch (e) {}
   }, 700);
 })();
+
+/* ===== v79: the app is a phone-width column on wide screens; the out-of-credits
+   card leaves when the session changes ===== */
+(function () {
+  "use strict";
+  if (window.__nxV79) return;
+  window.__nxV79 = 1;
+
+  var st = document.createElement("style");
+  st.id = "nx-v79";
+  st.textContent = [
+    '@media (min-width:520px){',
+    'html,body{background:#000 !important;overflow-x:hidden !important}',
+    '#nx-app{left:50% !important;right:auto !important;width:430px !important;max-width:430px !important;',
+    'transform:translateX(-50%) !important;top:0 !important;bottom:0 !important;height:100vh !important;',
+    'overflow-y:auto !important;overflow-x:hidden !important;border-left:1px solid rgba(255,255,255,.08) !important;',
+    'border-right:1px solid rgba(255,255,255,.08) !important;box-shadow:0 0 40px rgba(0,0,0,.8) !important}',
+    '#nx-app nav.mnav{left:0 !important;right:0 !important;width:auto !important;max-width:430px !important;',
+    'transform:none !important;justify-content:space-around !important;display:flex !important}',
+    '#nx-app nav.mnav a{flex:0 0 auto !important;min-width:52px !important}',
+    '#nx-app nav.mnav a[data-m="chat"]{flex:0 0 64px !important;width:64px !important}',
+    '}'
+  ].join("\n");
+  document.head.appendChild(st);
+
+  /* the credit card that says the balance ran out belongs to the session that ran out */
+  function clearStaleCreditCard() {
+    var NC = window.NexaCloud;
+    if (!NC || NC.user) return;
+    var th = document.getElementById("thread");
+    if (!th) return;
+    var kids = [].slice.call(th.children);
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i];
+      if ((k.textContent || "").indexOf("الرصيد خلص") !== -1 && k.parentNode) k.parentNode.removeChild(k);
+    }
+  }
+
+  setInterval(clearStaleCreditCard, 700);
+})();
