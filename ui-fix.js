@@ -68,6 +68,8 @@
     "#topbar .brand-txt small{display:block !important;color:#9c9c9c !important;font-size:8.5px !important;line-height:1.2 !important;white-space:nowrap !important;margin:0 !important}" +
     "#topbar #btn-account{display:none !important}" +
     "#nx-app .close-app{position:fixed !important;top:23px !important;inset-inline-start:24px !important;inset-inline-end:auto !important;width:34px !important;height:34px !important;z-index:60 !important}" +
+    "#nx-app[data-nxview=\"chat\"] .close-app{display:none !important}" +
+    "body:not(.nx-app-open) .mhead > span.m-burger:first-child{display:none !important}" +
     "body.nx-app-open #nxc{top:24px !important;left:24px !important;right:auto !important}" +
     "body:not(.nx-app-open) #nxc{top:16px !important;left:24px !important;right:auto !important}" +
     "body.nxc-open #nxc-toggle,body:has(#nxc-card.open) #nxc-toggle{visibility:hidden !important}" +
@@ -773,7 +775,39 @@
     }
   }
 
+  function syncTabs() {
+    var a = app();
+    if (!a) return;
+    var v = a.getAttribute("data-nxview") || "";
+    var tabs = a.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) {
+      var t = tabs[i];
+      if (t.classList.contains("is-active")) t.classList.remove("is-active");
+      var label = (t.textContent || "").replace(/\s+/g, " ").trim();
+      var want = "";
+      if (label.indexOf("\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629") === 0) want = "home";
+      else if (label.indexOf("\u0627\u0644\u0645\u0643\u062a\u0628\u0629") === 0) want = "library";
+      else if (label.indexOf("\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a") === 0) want = "notifications";
+      else if (label.indexOf("\u062d\u0633\u0627\u0628\u064a") === 0) want = "account";
+      if (want && want === v) t.classList.add("active");
+      else t.classList.remove("active");
+    }
+  }
+  function startTabSync() {
+    if (window.__nxTabSync) return;
+    window.__nxTabSync = 1;
+    var a = app();
+    if (a && window.MutationObserver) {
+      try { new MutationObserver(syncTabs).observe(a, { attributes: true, attributeFilter: ["data-nxview"] }); } catch (e) {}
+    }
+    document.addEventListener("click", function () { setTimeout(syncTabs, 0); setTimeout(syncTabs, 150); }, true);
+    syncTabs();
+    setTimeout(syncTabs, 400);
+    setTimeout(syncTabs, 1500);
+  }
+
   function boot() {
+    startTabSync();
     buildHome();
     bindHomeTab();
     bindAccountTab();
@@ -795,6 +829,7 @@
     bindAccountTab();
     bindOtherTabs();
     watchViews();
+    syncTabs();
     buildAccount();
     paintAccount();
     wireComposer();
