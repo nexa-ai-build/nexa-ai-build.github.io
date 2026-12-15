@@ -1879,3 +1879,33 @@
   setInterval(ensureCardLogin, 900);
   document.addEventListener("click", function () { setTimeout(ensureCardLogin, 400); }, true);
 })();
+
+/* ===== v89: no stray close circle on the sign-in card, and plain wording in the layers card ===== */
+(function () {
+  "use strict";
+  if (window.__nxV89) return;
+  window.__nxV89 = 1;
+
+  var st = document.createElement("style");
+  st.id = "nx-v89";
+  st.textContent = "#nxc-close{display:none !important}";
+  document.head.appendChild(st);
+
+  function fixLayers() {
+    var l = document.getElementById("layers");
+    if (!l) return;
+    var nodes = [].slice.call(l.querySelectorAll("*"));
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children.length) continue;
+      var t = el.textContent || "";
+      var n = t;
+      if (n.indexOf("مفاحية") !== -1) n = n.split("ومفاحية").join("ومفعّلة").split("مفاحية").join("مفعّلة");
+      if (n.indexOf("وفاضية") !== -1) n = n.split("شغالة وفاضية").join("شغالة ومفعّلة");
+      if (/gemini-3\.5-flash-lite/i.test(n)) n = n.replace(/gemini-3\.5-flash-lite/gi, "NEXA Engine");
+      if (n !== t) el.textContent = n;
+    }
+  }
+  setInterval(fixLayers, 800);
+  document.addEventListener("click", function () { setTimeout(fixLayers, 500); }, true);
+})();
