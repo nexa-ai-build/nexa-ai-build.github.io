@@ -69,7 +69,10 @@
     "#topbar #btn-account{display:none !important}" +
     "#nx-app .close-app{position:fixed !important;top:23px !important;inset-inline-start:24px !important;inset-inline-end:auto !important;width:34px !important;height:34px !important;z-index:60 !important}" +
     "#view-chat button[data-back],#view-library button[data-back],#view-notifications button[data-back]{display:none !important}" +
-    "#nx-app[data-nxview=\"account\"] .close-app,#nx-app[data-nxview=\"tools\"] .close-app{display:none !important}" +
+    "#nx-app[data-nxview=\"account\"] .close-app,#nx-app[data-nxview=\"dashboard\"] .close-app{display:none !important}" +
+    "#nx-app[data-nxview=\"dashboard\"] #topbar,#nx-app[data-nxview=\"account\"] #topbar{display:none !important}" +
+    "#nxc{display:none !important}" +
+    "#view-chat{padding-bottom:112px !important}" +
     "body:not(.nx-app-open) .mhead > span.m-burger:first-child{display:none !important}" +
     "body.nx-app-open #nxc{top:24px !important;left:24px !important;right:auto !important}" +
     "body:not(.nx-app-open) #nxc{top:16px !important;left:24px !important;right:auto !important}" +
@@ -782,6 +785,8 @@
     var a = app();
     if (!a) return;
     var v = a.getAttribute("data-nxview") || "";
+    if (v === "dashboard") v = "account";
+    if (v === "chat" || v === "agent" || v === "studio" || v === "video") v = "home";
     var tabs = a.querySelectorAll(".tab");
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i];
@@ -826,7 +831,7 @@
       var a = app();
       if (!a) return;
       var v = a.getAttribute("data-nxview") || "";
-      if (v !== "chat" && v !== "library" && v !== "notifications" && v !== "home") return;
+      if (v !== "chat" && v !== "library" && v !== "notifications" && v !== "home" && v !== "tools") return;
       var t = ev.target;
       while (t && t !== window) {
         if (t.classList && t.classList.contains("close-app")) {
@@ -1036,4 +1041,45 @@
     e.stopImmediatePropagation();
     handledAt = 0;
   }, true);
+})();
+
+/* ===== v56: tools entry + composer never hides under the tab bar ===== */
+(function () {
+  "use strict";
+  if (window.__nxToolsEntry) return;
+  window.__nxToolsEntry = 1;
+  function accountView() {
+    return document.getElementById("view-account") || document.getElementById("view-dashboard");
+  }
+  function addEntry() {
+    var v = accountView();
+    if (!v || document.getElementById("nx-tools-entry")) return;
+    var box = document.createElement("div");
+    box.id = "nx-tools-entry";
+    box.className = "card";
+    box.style.cssText = "margin:14px 12px;padding:14px;border:1px solid rgba(239,207,126,.25);border-radius:14px;background:#0b0b0b;font:14px Cairo,sans-serif;color:#eee";
+    box.innerHTML = '<b style="color:#EFCF7E;font-size:15px">الأدوات</b>' +
+      '<div style="opacity:.8;margin:8px 0 12px;font-size:13px">كل أدوات نيكسا في مكان واحد: الصور والفيديو والوكيل والمكتبة.</div>' +
+      '<button type="button" id="nx-tools-open" style="background:#EFCF7E;color:#111;border:0;border-radius:10px;padding:10px 16px;font:700 13px Cairo,sans-serif;cursor:pointer">افتح الأدوات</button>';
+    v.appendChild(box);
+    var b = box.querySelector("#nx-tools-open");
+    if (b) b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (window.NXNav) window.NXNav("tools");
+    });
+  }
+  function keepComposerVisible() {
+    var cb = document.getElementById("chatbar");
+    if (!cb) return;
+    try { cb.scrollIntoView({ block: "nearest" }); } catch (e) { cb.scrollIntoView(); }
+  }
+  document.addEventListener("submit", function (e) {
+    if (e.target && e.target.id === "chatbar") setTimeout(keepComposerVisible, 250);
+  }, true);
+  var iv = setInterval(function () {
+    addEntry();
+    if (document.getElementById("nx-tools-entry")) clearInterval(iv);
+  }, 900);
+  setTimeout(addEntry, 1500);
+  setTimeout(addEntry, 4000);
 })();
