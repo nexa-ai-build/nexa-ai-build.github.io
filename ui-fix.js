@@ -1952,3 +1952,167 @@
   setInterval(fixLayersCard, 800);
   document.addEventListener("click", function () { setTimeout(fixLayersCard, 500); }, true);
 })();
+
+/* ===== v91: messages survive a refresh, ?open= routing, toast off the titles, one library empty state ===== */
+(function () {
+  "use strict";
+  if (window.__nxV91) return;
+  window.__nxV91 = 1;
+
+  var st = document.createElement("style");
+  st.id = "nx-v91";
+  st.textContent = [
+    '#toast{top:auto !important;bottom:96px !important;left:50% !important;transform:translateX(-50%) !important;max-width:88vw !important}',
+    'html,body,#nx-app{scrollbar-width:none !important;-ms-overflow-style:none !important}',
+    'html::-webkit-scrollbar,body::-webkit-scrollbar,#nx-app::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important}'
+  ].join("");
+  document.head.appendChild(st);
+
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._h);
+    showToast._h = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- conversation text survives a refresh ---------- */
+  var P = "nexa.nxsnap.";
+  function chatId() {
+    try {
+      var c = JSON.parse(localStorage.getItem("nexa.chats") || "[]");
+      return (c && c.length && c[0].id) ? c[0].id : "last";
+    } catch (e) { return "last"; }
+  }
+  function msgNodes(th) {
+    return [].slice.call(th.children).filter(function (k) { return /(^|\s)msg(\s|$)/.test(String(k.className || "")); });
+  }
+  function badgeEl() {
+    var ct = document.querySelector("#view-chat .chat-title");
+    if (!ct) return null;
+    var spans = [].slice.call(ct.querySelectorAll("span"));
+    for (var i = 0; i < spans.length; i++) {
+      if ((spans[i].id || "") !== "nx-credits" && !/كريديت/.test(spans[i].textContent || "")) return spans[i];
+    }
+    return null;
+  }
+  function titleBits() {
+    var b = document.getElementById("chat-mode-title");
+    var bd = badgeEl();
+    return { title: b ? b.textContent : null, badge: bd ? bd.textContent : null };
+  }
+  function applyTitle(d) {
+    if (!d) return;
+    var b = document.getElementById("chat-mode-title");
+    if (b && d.title && b.textContent !== d.title) b.textContent = d.title;
+    var bd = badgeEl();
+    if (bd && d.badge && bd.textContent !== d.badge) bd.textContent = d.badge;
+  }
+  function readSnap() {
+    try { return JSON.parse(localStorage.getItem(P + chatId()) || "null"); } catch (e) { return null; }
+  }
+  function saveSnap() {
+    var th = document.getElementById("thread");
+    if (!th) return;
+    var m = msgNodes(th);
+    if (!m.length) return;
+    var old = readSnap();
+    if (old && old.n > m.length && (Date.now() - (old.ts || 0)) < 21600000) return;
+    var tb = titleBits();
+    try {
+      localStorage.setItem(P + chatId(), JSON.stringify({
+        html: m.map(function (k) { return k.outerHTML; }).join(""), n: m.length, ts: Date.now(), title: tb.title, badge: tb.badge
+      }));
+    } catch (e) {}
+  }
+  function restoreSnap() {
+    var th = document.getElementById("thread");
+    if (!th) return;
+    var d = readSnap();
+    if (!d || !d.html) return;
+    var cur = msgNodes(th);
+    if (cur.length >= d.n) return;
+    if (cur.length) {
+      var box = document.createElement("div");
+      box.innerHTML = d.html;
+      var sn = msgNodes(box);
+      for (var i = 0; i < cur.length; i++) {
+        if (i >= sn.length) return;
+        var a = (cur[i].innerText || "").trim().slice(0, 40);
+        var b = (sn[i].innerText || "").trim().slice(0, 40);
+        if (a && b && a !== b) return;
+      }
+    }
+    th.innerHTML = d.html;
+    applyTitle(d);
+  }
+
+  /* ---------- ?open= must survive a refresh ---------- */
+  function routeFromUrl() {
+    var m = /[?&]open=([a-z]+)/i.exec(location.search);
+    if (!m) return;
+    var v = m[1].toLowerCase();
+    if (["chat", "account", "library", "notifications", "home"].indexOf(v) < 0) return;
+    var a = document.querySelector('#nx-app nav.mnav a[data-m="' + v + '"]') || document.querySelector('#nx-app a[data-m="' + v + '"]');
+    if (a) a.click();
+    setTimeout(function () {
+      if (location.search.indexOf("open=") < 0) history.replaceState(null, "", "?open=" + v);
+    }, 400);
+  }
+  function syncUrl() {
+    var app = document.getElementById("nx-app");
+    if (!app) return;
+    var v = app.getAttribute("data-nxview") || "home";
+    if (location.search.indexOf("open=") < 0) history.replaceState(null, "", "?open=" + v);
+  }
+
+  /* ---------- one library empty state ---------- */
+  function fixLibrary() {
+    var v = document.getElementById("view-library");
+    if (!v) return;
+    var els = [].slice.call(v.querySelectorAll("*"));
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.children.length) continue;
+      if ((el.textContent || "").indexOf("مفيش حاجة محفوظة") === -1) continue;
+      var node = el;
+      while (node.parentElement && node.parentElement !== v && (node.parentElement.textContent || "").trim() === (node.textContent || "").trim()) node = node.parentElement;
+      node.style.display = "none";
+    }
+  }
+
+  /* ---------- Arabic subtitle in the header ---------- */
+  function fixBrand() {
+    var s = document.querySelector("#nx-app .mhead .m-brand small");
+    if (s && (s.textContent || "").indexOf("رفيقك الذكي") < 0) s.textContent = "رفيقك الذكي";
+  }
+
+  /* ---------- toast wording for signing in / signing up ---------- */
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var b = t.closest("#nxc button");
+    if (!b) return;
+    var txt = (b.textContent || "").trim();
+    if (txt === "دخول") showToast("بنسجّل دخول…");
+    else if (txt === "حساب جديد") showToast("بنعمل حساب جديد…");
+  }, true);
+
+  var born = Date.now();
+  setInterval(function () {
+    saveSnap();
+    var d = readSnap();
+    if (d) {
+      applyTitle(d);
+      if (Date.now() - born < 20000) restoreSnap();
+    }
+    fixLibrary();
+    fixBrand();
+    syncUrl();
+  }, 900);
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(routeFromUrl, 500); });
+  else setTimeout(routeFromUrl, 500);
+  window.addEventListener("load", function () { setTimeout(routeFromUrl, 400); });
+})();
