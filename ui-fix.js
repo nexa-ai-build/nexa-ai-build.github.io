@@ -999,3 +999,41 @@
     }
   }, true);
 })();
+
+/* ===== v55: tab taps act on the real pointerup (Chrome sometimes never dispatches the derived click) ===== */
+(function () {
+  "use strict";
+  if (window.__nxFastTabs) return;
+  window.__nxFastTabs = 1;
+  var down = null, handledAt = 0, handledTab = "";
+  function tabOf(t) {
+    return t && t.closest ? t.closest("#nx-app .tab[data-tab]") : null;
+  }
+  window.addEventListener("pointerdown", function (e) {
+    var t = tabOf(e.target);
+    down = t ? { el: t, id: t.getAttribute("data-tab"), x: e.clientX, y: e.clientY, t: Date.now() } : null;
+  }, true);
+  window.addEventListener("pointerup", function (e) {
+    var d = down; down = null;
+    if (!d || !window.NXNav) return;
+    if (Date.now() - d.t > 900) return;
+    if (Math.abs((e.clientX || 0) - d.x) > 14 || Math.abs((e.clientY || 0) - d.y) > 14) return;
+    if (!document.contains(d.el)) return;
+    var a = document.getElementById("nx-app");
+    if (!a || a.hasAttribute("hidden")) return;
+    var cur = a.getAttribute("data-nxview") || "home";
+    var want = d.id === "dashboard" ? "account" : d.id;
+    if (cur === want) return;
+    handledAt = Date.now();
+    handledTab = d.id;
+    window.NXNav(d.id);
+  }, true);
+  window.addEventListener("click", function (e) {
+    if (!handledAt || Date.now() - handledAt > 500) return;
+    var t = tabOf(e.target);
+    if (!t || t.getAttribute("data-tab") !== handledTab) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    handledAt = 0;
+  }, true);
+})();
