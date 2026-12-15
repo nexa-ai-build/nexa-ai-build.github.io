@@ -1490,11 +1490,31 @@
     }
   }
 
+  /* the new bottom nav had no active state at all: paint it inline so a
+     later class reset cannot wipe it */
+  function paintNav() {
+    var a = document.getElementById("nx-app");
+    if (!a) return;
+    var v = a.getAttribute("data-nxview") || "home";
+    var ok = KEYS[v] || ["home"];
+    var items = a.querySelectorAll("nav.mnav a[data-m]");
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var on = ok.indexOf(it.getAttribute("data-m")) !== -1;
+      if (on && !it.classList.contains("on")) it.classList.add("on");
+      if (!on && it.classList.contains("on")) it.classList.remove("on");
+      var wantOp = on ? "1" : "0.45";
+      if (it.style.opacity !== wantOp) it.style.opacity = wantOp;
+      var wantF = on ? "drop-shadow(0 0 7px rgba(248,206,114,.65))" : "none";
+      if (it.style.filter !== wantF) it.style.filter = wantF;
+    }
+  }
+
   var busy = false;
   setInterval(function () {
     if (busy) return;
     busy = true;
-    try { highlight(); deBilingual(); header(); } catch (e) {}
+    try { paintNav(); highlight(); deBilingual(); header(); } catch (e) {}
     busy = false;
-  }, 600);
+  }, 300);
 })();
