@@ -836,7 +836,6 @@
       }
     }
     window.addEventListener("pointerdown", onPress, true);
-    window.addEventListener("pointerup", onPress, true);
   }
 
   function wireHeaderBack() {
