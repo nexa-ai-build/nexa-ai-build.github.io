@@ -824,10 +824,14 @@
       var a = app();
       if (!a) return;
       var v = a.getAttribute("data-nxview") || "";
-      if (v !== "chat" && v !== "library" && v !== "notifications") return;
+      if (v !== "chat" && v !== "library" && v !== "notifications" && v !== "home") return;
       var t = ev.target;
       while (t && t !== window) {
-        if (t.classList && t.classList.contains("close-app")) { go("home"); syncTabs(); return; }
+        if (t.classList && t.classList.contains("close-app")) {
+          if (v === "home") { if (window.__nxShowLanding) window.__nxShowLanding(); }
+          else { go("home"); syncTabs(); }
+          return;
+        }
         t = t.parentNode;
       }
     }
@@ -846,8 +850,9 @@
       ev.preventDefault();
       ev.stopPropagation();
       if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-      go("home");
-      syncTabs();
+      var v = a.getAttribute("data-nxview") || "";
+      if (v === "chat" || v === "library" || v === "notifications") { go("home"); syncTabs(); }
+      else if (window.__nxShowLanding) { window.__nxShowLanding(); }
     }, true);
     if (btn.parentNode) btn.parentNode.replaceChild(clone, btn);
   }
