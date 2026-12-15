@@ -1066,6 +1066,8 @@
     var b = box.querySelector("#nx-tools-open");
     if (b) b.addEventListener("click", function (e) {
       e.preventDefault(); e.stopPropagation();
+      var t = document.getElementById("nx-tools");
+      if (t) { t.classList.add("on"); return; }
       if (window.NXNav) window.NXNav("tools");
     });
   }
@@ -1085,7 +1087,12 @@
       if (u && u.getAttribute("href") === "#i-back" && b.style.display !== "none") b.style.display = "none";
     });
   }
-  setInterval(function () { if (window.__nxSyncTabs) window.__nxSyncTabs(); hideAccountBack(); }, 700);
+  window.__nxTick = 0;
+  setInterval(function () {
+    window.__nxTick++;
+    try { if (window.__nxSyncTabs) window.__nxSyncTabs(); hideAccountBack(); } catch (e) {}
+  }, 600);
+  document.addEventListener("pointerup", function () { setTimeout(function () { try { if (window.__nxSyncTabs) window.__nxSyncTabs(); } catch (e) {} }, 120); }, true);
   var iv = setInterval(function () {
     addEntry();
     if (document.getElementById("nx-tools-entry")) clearInterval(iv);
