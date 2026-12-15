@@ -1664,7 +1664,7 @@
       if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
       if (b.__nxBusy) return;
       b.__nxBusy = 1;
-      toast("بنخرج من الحساب…");
+      toast("تم الخروج");
       try { if (window.NexaCloud && window.NexaCloud.signOut) window.NexaCloud.signOut(); } catch (e) {}
       setTimeout(function () { b.__nxBusy = 0; }, 2500);
       return;
@@ -1786,7 +1786,7 @@
     'transform:none !important;justify-content:space-around !important;display:flex !important}',
     '#nx-app nav.mnav a{flex:0 0 auto !important;min-width:52px !important}',
     '#nx-app nav.mnav a[data-m="chat"]{flex:0 0 64px !important;width:64px !important}',
-    '#nx-app .sects{grid-template-columns:repeat(auto-fit,minmax(118px,1fr)) !important;gap:10px !important;max-width:100% !important}',
+    '#nx-app .sects{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:10px !important;max-width:100% !important}',
     '#nx-app .sects>*{min-width:0 !important;max-width:100% !important}',
     '#nx-app .hdr{gap:6px !important;padding-left:10px !important;padding-right:10px !important;max-width:100% !important}',
     '#nx-app .hdr .pill{font-size:12px !important;padding:6px 10px !important}',
@@ -2239,8 +2239,8 @@
     '#nx-app .sect{padding:8px 6px !important;gap:3px !important;border-radius:12px !important}',
     '#nx-app .sect .ti{width:34px !important;height:34px !important}',
     '#nx-app .sect .ti-img{width:34px !important;height:34px !important}',
-    '#nx-app .sect b{font-size:11.5px !important;line-height:1.3 !important}',
-    '#nx-app .sect .sub{display:block !important;font-size:9px !important;line-height:1.4 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}',
+    '#nx-app .sect b{font-size:12.5px !important;line-height:1.3 !important}',
+    '#nx-app .sect .sub{display:block !important;font-size:11px !important;line-height:1.4 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}',
     '#nx-app .sect .state{font-size:8px !important;padding:1px 5px !important}',
     /* ---- every screen: less padding, tighter sections, one step smaller ---- */
     '#nx-app .card{padding:12px !important;margin:10px !important;border-radius:13px !important}',
@@ -2262,9 +2262,17 @@
     /* ---- header + tab bar: same or slightly smaller ---- */
     '#nx-app .mhead{padding:6px 12px 5px 14px !important}',
     '#nx-app .mhead .m-brand b{font-size:13.5px !important}',
-    '#nx-app .mhead .m-brand small{font-size:9px !important}',
-    '#nx-app nav.mnav a{font-size:9.5px !important}',
+    '#nx-app .mhead .m-brand small{font-size:10px !important}',
+    '#nx-app nav.mnav a{font-size:10.5px !important}',
     /* ---- nothing may scroll sideways ---- */
+    '#nx-app{overflow-y:auto !important;overflow-x:hidden !important;-webkit-overflow-scrolling:touch !important}',
+    '#nx-app.nx-chatmode[data-nxview="chat"]{overflow-y:hidden !important;height:100dvh !important}',
+    '#nx-app.nx-chatmode:not([data-nxview="chat"]){overflow-y:auto !important;height:100dvh !important}',
+    '#nx-app.nx-chatmode:not([data-nxview="chat"]) .app{height:auto !important;min-height:0 !important;display:block !important;overflow:visible !important;padding-bottom:0 !important}',
+    '#nx-app.nx-chatmode:not([data-nxview="chat"]) .views{display:block !important;overflow:visible !important;flex:none !important;min-height:0 !important}',
+    '#nx-app #views{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px)) !important}',
+    '#nx-app.nx-chatmode[data-nxview="chat"] #views{padding-bottom:0 !important}',
+    '#nx-app nav.mnav{position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;z-index:60 !important}',
     'html,body{overflow-x:hidden !important}',
     '#nx-app{overflow-x:hidden !important}'
   ].join("");
