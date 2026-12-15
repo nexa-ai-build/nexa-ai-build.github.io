@@ -1246,6 +1246,18 @@
     if (sub && (sub.textContent || "").indexOf("\u0627\u0644\u0637\u0628\u0642\u0627\u062a") >= 0) sub.textContent = "\u0628\u064a\u0627\u0646\u0627\u062a\u0643 \u0648\u0631\u0635\u064a\u062f\u0643 \u0648\u0625\u062f\u0627\u0631\u0629 \u062d\u0633\u0627\u0628\u0643";
   }
 
+  /* follow the same session event the rest of the app listens to */
+  (function subscribe() {
+    if (window.__nxAccSub) return;
+    if (window.NexaCloud && window.NexaCloud.onChange) {
+      window.__nxAccSub = 1;
+      window.NexaCloud.onChange(function () { try { paint(); } catch (e) {} });
+      try { paint(); } catch (e) {}
+      return;
+    }
+    setTimeout(subscribe, 300);
+  })();
+
   var n = 0;
   var iv = setInterval(function () {
     n++;
