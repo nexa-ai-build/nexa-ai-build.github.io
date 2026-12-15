@@ -75,6 +75,19 @@
     "html body.nxc-open #nxc{display:block !important;top:50% !important;left:50% !important;right:auto !important;bottom:auto !important;transform:translate(-50%,-50%) !important;z-index:2147483000 !important}" +
     "html body.nxc-open #nxc-card{margin-top:0 !important;max-height:82vh !important;width:min(320px,92vw) !important;box-shadow:0 24px 60px rgba(0,0,0,.75) !important}" +
     "#view-chat{padding-bottom:112px !important}" +
+    "#mhome{display:none}" +
+    "#nx-app[data-nxview=\"home\"] #mhome,#nx-app:not([data-nxview]) #mhome{display:block !important}" +
+    "#nx-app[data-nxview=\"home\"] .views,#nx-app:not([data-nxview]) .views{display:none !important}" +
+    "#view-home{display:none !important}" +
+    "body.nx-app-open nav.mnav{display:flex !important}" +
+    "#nx-app nav.mnav{position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;z-index:50 !important}" +
+    "#nx-app #mhome{padding-bottom:96px}" +
+    "#nx-app[data-nxview=\"chat\"] #view-chat{display:flex !important;flex-direction:column !important;height:100% !important;min-height:0 !important}" +
+    "#nx-app #view-chat .thread{flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important}" +
+    "#nx-app #view-chat .composer{flex:0 0 auto !important;margin-top:auto !important}" +
+    ".sheet-wrap{z-index:2147482500 !important}" +
+    ".sheet-scrim{z-index:2147482501 !important}" +
+    ".sheet{z-index:2147482502 !important}" +
     "#nx-app[data-nxview=\"dashboard\"] .close-app{display:flex !important;align-items:center;justify-content:center}" +
     "#nx-account{display:none !important}" +
     "#view-dashboard .chat-head button[data-back]{display:none !important}" +
@@ -1267,4 +1280,109 @@
   }, 700);
   setTimeout(function () { build(); paint(); }, 400);
   document.addEventListener("click", function () { setTimeout(paint, 300); }, true);
+})();
+
+/* ===== v67: one shell — the new design header + 5-item nav for every screen ===== */
+(function () {
+  "use strict";
+  if (window.__nxShell) return;
+  window.__nxShell = 1;
+
+  function nxapp() { return document.getElementById("nx-app"); }
+  function go(view) {
+    var a = nxapp(); if (!a) return;
+    a.removeAttribute("hidden");
+    a.setAttribute("data-nxview", view);
+    if (window.__nxSyncTabs) { try { window.__nxSyncTabs(); } catch (e) {} }
+    try { window.scrollTo(0, 0); } catch (e) {}
+    syncNav(view);
+  }
+  function showHome() {
+    var a = nxapp(); if (!a) return;
+    a.removeAttribute("hidden");
+    a.setAttribute("data-nxview", "home");
+    try { window.scrollTo(0, 0); } catch (e) {}
+    syncNav("home");
+  }
+  function syncNav(v) {
+    var items = document.querySelectorAll("#nx-app nav.mnav a[data-m]");
+    var want = v === "library" ? "library" : (v === "notifications" ? "bell" : (v === "dashboard" || v === "account" ? "account" : (v === "chat" || v === "agent" || v === "studio" || v === "video" ? "chat" : "home")));
+    for (var i = 0; i < items.length; i++) items[i].classList.toggle("on", items[i].getAttribute("data-m") === want);
+  }
+
+  function unify() {
+    var a = nxapp();
+    var views = document.getElementById("views");
+    var mainM = document.querySelector("main.main");
+    var mnav = document.querySelector("nav.mnav");
+    if (!a || !views || !mnav) return false;
+
+    var mhead = document.querySelector(".mhead");
+    var home = document.getElementById("mhome");
+    if (!home) {
+      home = document.createElement("div");
+      home.id = "mhome";
+      var sels = [".hdr", ".hero", ".sects", ".trust", ".foot"];
+      for (var i = 0; i < sels.length; i++) {
+        var e = mainM ? mainM.querySelector(sels[i]) : document.querySelector(sels[i]);
+        if (e) home.appendChild(e);
+      }
+      a.appendChild(home);
+    }
+    if (views.parentNode !== a) a.appendChild(views);
+    if (mhead && mhead.parentNode !== a) a.insertBefore(mhead, a.firstChild);
+    if (mnav.parentNode !== a) a.appendChild(mnav);
+
+    var tb = document.getElementById("topbar"); if (tb && tb.parentNode) tb.parentNode.removeChild(tb);
+    var ot = document.getElementById("tabbar"); if (ot && ot.parentNode) ot.parentNode.removeChild(ot);
+    var ap = a.querySelector(".app"); if (ap && ap.parentNode) ap.parentNode.removeChild(ap);
+    if (mainM && mainM.parentNode && !mainM.children.length) mainM.parentNode.removeChild(mainM);
+    a.removeAttribute("hidden");
+    if (!a.getAttribute("data-nxview")) a.setAttribute("data-nxview", "home");
+    return true;
+  }
+
+  /* one handler owns the bottom nav */
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    var link = t && t.closest ? t.closest("nav.mnav a[data-m]") : null;
+    if (!link) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+    var k = link.getAttribute("data-m");
+    if (k === "home") showHome();
+    else if (k === "chat") go("chat");
+    else if (k === "library") go("library");
+    else if (k === "bell" || k === "notifications") go("notifications");
+    else if (k === "account") go("dashboard");
+  }, true);
+
+  /* keep the composer pinned and the empty-chat copy human */
+  var lastCredits = "";
+  setInterval(function () {
+    unify();
+    var a = nxapp();
+    var v = a ? (a.getAttribute("data-nxview") || "home") : "home";
+    syncNav(v);
+    var th = document.getElementById("thread");
+    if (th && !th.querySelector(".msg")) {
+      var nodes = th.querySelectorAll("div,p,span");
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (n.children.length === 0 && /المفتاح على السيرفر|بالسحابة/.test(n.textContent || "")) {
+          n.textContent = "اكتب سؤالك وهنرد عليك.";
+        }
+      }
+    }
+    var pill = document.getElementById("nx-credits");
+    if (pill) {
+      var txt = (pill.textContent || "").replace(/\s+/g, " ").trim();
+      if (/\d/.test(txt)) lastCredits = txt;
+      else if (lastCredits && txt !== lastCredits && /—|-/.test(txt)) pill.textContent = lastCredits;
+    }
+  }, 800);
+  setTimeout(unify, 300);
+  setTimeout(unify, 1200);
+  setTimeout(unify, 3000);
 })();
