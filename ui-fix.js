@@ -90,7 +90,11 @@
 
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function app() { return document.getElementById("nx-app"); }
-  function go(view) { var a = app(); if (!a) return; a.removeAttribute("hidden"); a.setAttribute("data-nxview", view); window.scrollTo(0, 0); markAppOpen(); }
+  function go(view) {
+    var a = app(); if (!a) return;
+    if (view !== "tools") { var ts = document.getElementById("nx-tools-screen"); if (ts) ts.style.removeProperty("display"); }
+    a.removeAttribute("hidden"); a.setAttribute("data-nxview", view); window.scrollTo(0, 0); markAppOpen();
+  }
 
   /* ---- home view ---- */
   var home = null;
@@ -303,6 +307,8 @@
     if (hv) hv.style.removeProperty("display");
     var ac = document.getElementById("nx-account");
     if (ac) ac.style.removeProperty("display");
+    var tsv = document.getElementById("nx-tools-screen");
+    if (tsv) tsv.style.removeProperty("display");
   }
 
   function showHome() {
@@ -546,7 +552,7 @@
     a.setAttribute("data-nxview", "account");
     markAppOpen();
     var v = document.getElementById("nx-account");
-    if (v) { v.style.setProperty("display", "block", "important"); v.removeAttribute("hidden"); }
+    if (v) { v.style.removeProperty("display"); v.removeAttribute("hidden"); }
     var tabs = document.querySelectorAll(".tab");
     for (var i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute("data-tab") === "dashboard";
@@ -715,7 +721,7 @@
     a.removeAttribute("hidden");
     a.setAttribute("data-nxview", "tools");
     var v = document.getElementById("nx-tools-screen");
-    if (v) { v.style.setProperty("display", "block", "important"); v.removeAttribute("hidden"); }
+    if (v) { v.style.removeProperty("display"); v.removeAttribute("hidden"); }
     markAppOpen();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
