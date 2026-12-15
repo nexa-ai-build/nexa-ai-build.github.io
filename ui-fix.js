@@ -1956,11 +1956,11 @@
 /* ===== v91: messages survive a refresh, ?open= routing, toast off the titles, one library empty state ===== */
 (function () {
   "use strict";
-  if (window.__nxV92) return;
-  window.__nxV92 = 1;
+  if (window.__nxV93) return;
+  window.__nxV93 = 1;
 
   var st = document.createElement("style");
-  st.id = "nx-v92";
+  st.id = "nx-v93";
   st.textContent = [
     '#toast{top:auto !important;bottom:96px !important;left:50% !important;transform:translateX(-50%) !important;max-width:88vw !important}',
     'html,body,#nx-app{scrollbar-width:none !important;-ms-overflow-style:none !important}',
@@ -2049,28 +2049,32 @@
   }
 
   /* ---------- ?open= must survive a refresh ---------- */
+  var INITIAL_OPEN = (function () {
+    var m = /[?&]open=([a-z]+)/i.exec(location.search);
+    return m ? m[1].toLowerCase() : null;
+  })();
+  var ROUTED = false;
   function curView() {
     var on = document.querySelector("#nx-app nav.mnav a.on");
     var m = on ? (on.getAttribute("data-m") || "home") : "home";
     if (m === "bell") return "notifications";
     return m;
   }
-  var ROUTE_TRIES = 0;
   function routeFromUrl() {
-    var m = /[?&]open=([a-z]+)/i.exec(location.search);
-    if (!m) return;
-    var want = m[1].toLowerCase();
-    if (["chat", "account", "library", "notifications", "home"].indexOf(want) < 0) return;
+    var want = INITIAL_OPEN;
+    if (!want || ["chat", "account", "library", "notifications", "home"].indexOf(want) < 0) { ROUTED = true; return; }
     var nav = want === "notifications" ? "bell" : want;
+    var tries = 0;
     (function attempt() {
-      if (curView() === want) { syncUrl(); return; }
-      if (ROUTE_TRIES++ > 12) return;
+      if (curView() === want) { ROUTED = true; syncUrl(); return; }
+      if (tries++ > 16) { ROUTED = true; return; }
       var a = document.querySelector('#nx-app nav.mnav a[data-m="' + nav + '"]');
       if (a) a.click();
-      setTimeout(attempt, 400);
+      setTimeout(attempt, 350);
     })();
   }
   function syncUrl() {
+    if (!ROUTED) return;
     var v = curView();
     var want = "?open=" + v;
     if (location.search !== want) history.replaceState(null, "", want);
