@@ -1768,17 +1768,18 @@
   window.__nxV81 = 1;
   window.__nxV82 = 1;
   window.__nxV83 = 1;
+  window.__nxV84 = 1;
 
   var st = document.createElement("style");
   st.id = "nx-v79";
   st.textContent = [
     '@media (min-width:520px){',
     'html,body{background:#000 !important;overflow-x:hidden !important}',
-    '#nx-app{left:50% !important;right:auto !important;width:430px !important;max-width:430px !important;',
-    'transform:translateX(-50%) !important;top:0 !important;bottom:0 !important;height:100vh !important;',
+    '#nx-app{left:calc(50% - 215px) !important;right:auto !important;width:430px !important;max-width:430px !important;',
+    'transform:none !important;top:0 !important;bottom:0 !important;height:100vh !important;',
     'overflow-y:auto !important;overflow-x:hidden !important;border-left:1px solid rgba(255,255,255,.08) !important;',
     'border-right:1px solid rgba(255,255,255,.08) !important;box-shadow:0 0 40px rgba(0,0,0,.8) !important}',
-    '#nx-app nav.mnav{left:0 !important;right:0 !important;width:auto !important;max-width:430px !important;',
+    '#nx-app nav.mnav{left:calc(50% - 215px) !important;right:auto !important;width:430px !important;max-width:430px !important;',
     'transform:none !important;justify-content:space-around !important;display:flex !important}',
     '#nx-app nav.mnav a{flex:0 0 auto !important;min-width:52px !important}',
     '#nx-app nav.mnav a[data-m="chat"]{flex:0 0 64px !important;width:64px !important}',
