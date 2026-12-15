@@ -1757,6 +1757,7 @@
   "use strict";
   if (window.__nxV79) return;
   window.__nxV79 = 1;
+  window.__nxV80 = 1;
 
   var st = document.createElement("style");
   st.id = "nx-v79";
@@ -1771,6 +1772,11 @@
     'transform:none !important;justify-content:space-around !important;display:flex !important}',
     '#nx-app nav.mnav a{flex:0 0 auto !important;min-width:52px !important}',
     '#nx-app nav.mnav a[data-m="chat"]{flex:0 0 64px !important;width:64px !important}',
+    '#nx-app .sects{grid-template-columns:repeat(auto-fit,minmax(118px,1fr)) !important;gap:10px !important;max-width:100% !important}',
+    '#nx-app .sects>*{min-width:0 !important;max-width:100% !important}',
+    '#nx-app .hdr{gap:6px !important;padding-left:10px !important;padding-right:10px !important;max-width:100% !important}',
+    '#nx-app .hdr .pill{font-size:12px !important;padding:6px 10px !important}',
+    '#nx-app .hero, #nx-app .trust, #nx-app .foot{max-width:100% !important}',
     '}'
   ].join("\n");
   document.head.appendChild(st);
