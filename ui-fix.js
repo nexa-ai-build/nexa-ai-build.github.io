@@ -794,6 +794,23 @@
       else t.classList.remove("active");
     }
   }
+  function wireHeaderBack() {
+    var a = app();
+    if (!a) return;
+    var btn = a.querySelector(".close-app");
+    if (!btn || btn.getAttribute("data-nxback") === "1") return;
+    var clone = btn.cloneNode(true);
+    clone.setAttribute("data-nxback", "1");
+    clone.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      go("home");
+      syncTabs();
+    }, true);
+    if (btn.parentNode) btn.parentNode.replaceChild(clone, btn);
+  }
+
   function repairView() {
     var a = app();
     if (!a) return;
@@ -845,10 +862,12 @@
     window.__nxTabSync = 1;
     var a = app();
     if (a && window.MutationObserver) {
-      try { new MutationObserver(function () { syncTabs(); setTimeout(repairView, 80); }).observe(a, { attributes: true, attributeFilter: ["data-nxview", "hidden"] }); } catch (e) {}
+      try { new MutationObserver(function () { syncTabs(); wireHeaderBack(); setTimeout(repairView, 80); }).observe(a, { attributes: true, attributeFilter: ["data-nxview", "hidden"] }); } catch (e) {}
     }
     document.addEventListener("click", function () { setTimeout(syncTabs, 0); setTimeout(syncTabs, 150); }, true);
     syncTabs();
+    wireHeaderBack();
+    setTimeout(wireHeaderBack, 600);
     setTimeout(syncTabs, 400);
     setTimeout(syncTabs, 1500);
   }
@@ -878,6 +897,7 @@
     bindOtherTabs();
     watchViews();
     syncTabs();
+    wireHeaderBack();
     wireChatBack();
     buildAccount();
     paintAccount();
