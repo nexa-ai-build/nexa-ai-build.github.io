@@ -134,6 +134,8 @@
       }).join("");
     }
     html += '</div>';
+    if (home.__nxHtml === html) return;
+    home.__nxHtml = html;
     home.innerHTML = html;
     var s = home.querySelector("#nxh-start"); if (s) s.onclick = function () { go("chat"); };
     [].forEach.call(home.querySelectorAll("[data-nxh]"), function (b) {
@@ -173,7 +175,7 @@
     var list = document.getElementById("notif-list");
     var empty = list && !list.querySelector(".item, .card, li");
     [].forEach.call(document.querySelectorAll(".tab .badge, .tab [class*=badge], [data-tab] .badge"), function (b) {
-      if (empty) { b.textContent = ""; b.style.display = "none"; } else { b.style.display = ""; }
+      if (empty) { if (b.textContent !== "") b.textContent = ""; b.style.display = "none"; } else { b.style.display = ""; }
     });
   }
 
@@ -182,7 +184,7 @@
   function fixLabels() {
     [].forEach.call(document.querySelectorAll("#view-dashboard .layer b"), function (b) {
       var t = (b.textContent || "").trim();
-      if (LABELS[t]) b.textContent = LABELS[t];
+      if (LABELS[t] && b.textContent !== LABELS[t]) b.textContent = LABELS[t];
     });
   }
 
@@ -524,7 +526,7 @@
     var u = (window.NexaCloud && window.NexaCloud.user) || null;
     document.body.classList.toggle("nxc-signed", !!u);
     var e = document.getElementById("nxa-email");
-    if (e) e.textContent = u ? (u.email || "غير متاح") : "غير متاح";
+    if (e) { var ev2 = u ? (u.email || "غير متاح") : "غير متاح"; if (e.textContent !== ev2) e.textContent = ev2; }
     var c = document.getElementById("nxa-credits");
     if (c) {
       var pill = document.getElementById("nx-credits");
@@ -541,7 +543,7 @@
       }
     }
     var st = document.getElementById("nxa-status");
-    if (st) st.textContent = u ? "متصل" : "غير متصل";
+    if (st) { var sv2 = u ? "متصل" : "غير متصل"; if (st.textContent !== sv2) st.textContent = sv2; }
 
   }
 
