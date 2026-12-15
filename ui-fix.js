@@ -1194,6 +1194,15 @@
     var info = document.getElementById("nxacc-info") || infoCard();
     if (!info.parentNode) v.insertBefore(info, head.nextSibling);
     if (box.previousSibling !== info) v.insertBefore(box, info.nextSibling);
+    if (!document.getElementById("nxacc-guest")) {
+      var g = el("div", null, "");
+      g.id = "nxacc-guest";
+      g.style.cssText = "display:none;opacity:.85;font-size:13px;line-height:1.8;margin:2px 0 4px";
+      g.textContent = "\u0633\u062c\u0651\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0639\u0634\u0627\u0646 \u062a\u0634\u0648\u0641 \u0631\u0635\u064a\u062f\u0643 \u0648\u0637\u0644\u0628\u0627\u062a\u0643.";
+      var tt = box.querySelector("b");
+      if (tt && tt.nextSibling) box.insertBefore(g, tt.nextSibling);
+      else box.insertBefore(g, box.firstChild);
+    }
     if (!document.getElementById("nxacc-bal")) {
       var row = el("div", null, "");
       row.id = "nxacc-balrow";
@@ -1221,6 +1230,18 @@
     if (lg2) lg2.style.display = u ? "none" : "block";
     var out2 = document.getElementById("nxacc-out");
     if (out2) out2.style.display = u ? "block" : "none";
+    var guest = document.getElementById("nxacc-guest");
+    if (guest) guest.style.display = u ? "none" : "block";
+    var balRow = document.getElementById("nxacc-balrow");
+    if (balRow) balRow.style.display = u ? "flex" : "none";
+    var req = document.getElementById("nx-req-btn");
+    var btnBox = req ? req.parentNode : null;
+    if (btnBox) btnBox.style.display = u ? "flex" : "none";
+    var ml = document.getElementById("nx-myreq-list");
+    var mlLabel = ml ? ml.previousElementSibling : null;
+    if (mlLabel && mlLabel.tagName === "DIV") mlLabel.style.display = u ? "block" : "none";
+    if (ml) ml.style.display = u ? "block" : "none";
+    if (u && ml && /\u0633\u062c\u0644 \u0627\u0644\u062f\u062e\u0648\u0644/.test(ml.textContent || "")) ml.textContent = "\u0645\u0641\u064a\u0634 \u0637\u0644\u0628\u0627\u062a \u0644\u0633\u0647.";
     var sub = document.querySelector("#view-dashboard .chat-title span");
     if (sub && (sub.textContent || "").indexOf("\u0627\u0644\u0637\u0628\u0642\u0627\u062a") >= 0) sub.textContent = "\u0628\u064a\u0627\u0646\u0627\u062a\u0643 \u0648\u0631\u0635\u064a\u062f\u0643 \u0648\u0625\u062f\u0627\u0631\u0629 \u062d\u0633\u0627\u0628\u0643";
   }
