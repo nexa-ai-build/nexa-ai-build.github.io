@@ -794,6 +794,29 @@
       else t.classList.remove("active");
     }
   }
+  function wireBackClicks() {
+    if (window.__nxBackWin) return;
+    window.__nxBackWin = 1;
+    window.addEventListener("click", function (ev) {
+      var a = app();
+      if (!a) return;
+      var v = a.getAttribute("data-nxview") || "";
+      if (v !== "chat" && v !== "library" && v !== "notifications") return;
+      var t = ev.target;
+      while (t && t !== window) {
+        if (t.classList && (t.classList.contains("close-app") || (t.getAttribute && t.getAttribute("data-back") != null))) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+          go("home");
+          syncTabs();
+          return;
+        }
+        t = t.parentNode;
+      }
+    }, true);
+  }
+
   function wireHeaderBack() {
     var a = app();
     if (!a) return;
@@ -899,6 +922,7 @@
     syncTabs();
     wireHeaderBack();
     wireChatBack();
+    wireBackClicks();
     buildAccount();
     paintAccount();
     wireComposer();
