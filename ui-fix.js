@@ -71,7 +71,9 @@
     "#view-chat button[data-back],#view-library button[data-back],#view-notifications button[data-back]{display:none !important}" +
     "#nx-app[data-nxview=\"account\"] .close-app,#nx-app[data-nxview=\"dashboard\"] .close-app{display:none !important}" +
     "#nx-app[data-nxview=\"dashboard\"] #topbar,#nx-app[data-nxview=\"account\"] #topbar{display:none !important}" +
-    "#nxc{display:none !important}" +
+    "#nxc-toggle{display:none !important}" +
+    "body.nxc-open #nxc{display:block !important;top:50% !important;left:50% !important;transform:translate(-50%,-50%) !important;z-index:2147483000 !important}" +
+    "body.nxc-open #nxc-card{margin-top:0 !important;max-height:82vh !important;width:min(320px,92vw) !important}" +
     "#view-chat{padding-bottom:112px !important}" +
     "#nx-app[data-nxview=\"dashboard\"] .close-app{display:flex !important;align-items:center;justify-content:center}" +
     "#nx-account{display:none !important}" +
@@ -1167,7 +1169,13 @@
       '<div id="nxacc-email" style="font-weight:700;margin-bottom:10px;word-break:break-all">\u2014</div>' +
       '<div style="opacity:.75;font-size:12px;margin-bottom:4px">\u062d\u0627\u0644\u0629 \u0627\u0644\u062d\u0633\u0627\u0628</div>' +
       '<div id="nxacc-status" style="font-weight:700;margin-bottom:12px">\u2014</div>' +
+      '<button type="button" id="nxacc-login" style="display:none;width:100%;box-sizing:border-box;border:0;background:linear-gradient(180deg,#EFCF7E,#c9a44e);color:#1a1408;border-radius:12px;padding:12px;font:700 13px Cairo,sans-serif;cursor:pointer;margin-bottom:8px">\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644</button>' +
       '<button type="button" id="nxacc-out" style="width:100%;box-sizing:border-box;border:1px solid rgba(239,207,126,.45);background:transparent;color:#EFCF7E;border-radius:12px;padding:12px;font:700 13px Cairo,sans-serif;cursor:pointer">\u062e\u0631\u0648\u062c \u0645\u0646 \u0627\u0644\u062d\u0633\u0627\u0628</button>';
+    var lg = c.querySelector("#nxacc-login");
+    if (lg) lg.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (window.__nxOpenLogin) window.__nxOpenLogin();
+    });
     var b = c.querySelector("#nxacc-out");
     if (b) b.addEventListener("click", function (e) {
       e.preventDefault(); e.stopPropagation();
@@ -1209,6 +1217,10 @@
     var b = document.getElementById("nxacc-bal");
     var bv = balanceText();
     if (b && b.textContent !== bv) b.textContent = bv;
+    var lg2 = document.getElementById("nxacc-login");
+    if (lg2) lg2.style.display = u ? "none" : "block";
+    var out2 = document.getElementById("nxacc-out");
+    if (out2) out2.style.display = u ? "block" : "none";
     var sub = document.querySelector("#view-dashboard .chat-title span");
     if (sub && (sub.textContent || "").indexOf("\u0627\u0644\u0637\u0628\u0642\u0627\u062a") >= 0) sub.textContent = "\u0628\u064a\u0627\u0646\u0627\u062a\u0643 \u0648\u0631\u0635\u064a\u062f\u0643 \u0648\u0625\u062f\u0627\u0631\u0629 \u062d\u0633\u0627\u0628\u0643";
   }
