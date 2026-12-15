@@ -68,7 +68,8 @@
     "#topbar .brand-txt small{display:block !important;color:#9c9c9c !important;font-size:8.5px !important;line-height:1.2 !important;white-space:nowrap !important;margin:0 !important}" +
     "#topbar #btn-account{display:none !important}" +
     "#nx-app .close-app{position:fixed !important;top:23px !important;inset-inline-start:24px !important;inset-inline-end:auto !important;width:34px !important;height:34px !important;z-index:60 !important}" +
-    "#view-chat button[data-back]{display:none !important}" +
+    "#view-chat button[data-back],#view-library button[data-back],#view-notifications button[data-back]{display:none !important}" +
+    "#nx-app[data-nxview=\"home\"] .close-app,#nx-app[data-nxview=\"account\"] .close-app,#nx-app[data-nxview=\"tools\"] .close-app{display:none !important}" +
     "body:not(.nx-app-open) .mhead > span.m-burger:first-child{display:none !important}" +
     "body.nx-app-open #nxc{top:24px !important;left:24px !important;right:auto !important}" +
     "body:not(.nx-app-open) #nxc{top:16px !important;left:24px !important;right:auto !important}" +
@@ -808,7 +809,8 @@
     window.__nxChatBack = 1;
     document.addEventListener("click", function (ev) {
       var a = app();
-      if (!a || a.getAttribute("data-nxview") !== "chat") return;
+      var v = a ? a.getAttribute("data-nxview") : "";
+      if (!a || (v !== "chat" && v !== "library" && v !== "notifications")) return;
       var t = ev.target;
       while (t && t !== document) {
         if (t.classList && t.classList.contains("close-app")) {
