@@ -1510,11 +1510,38 @@
     }
   }
 
+  /* app.js repaints the credit pill with "0 · free" and sometimes "—" for a
+     moment; rewrite it the instant it changes */
+  function fixPill() {
+    var pill = document.getElementById("nx-credits");
+    if (!pill) return;
+    var txt = (pill.textContent || "").replace(/\s+/g, " ").trim();
+    if (!/free|—/.test(txt)) return;
+    var m = txt.match(/\d+/);
+    var want = "الرصيد: " + (m ? m[0] : "0") + " طلب";
+    if (txt !== want) pill.textContent = want;
+  }
+  function watchPill() {
+    var pill = document.getElementById("nx-credits");
+    if (!pill || pill.__nxW) return;
+    pill.__nxW = 1;
+    new MutationObserver(function () { fixPill(); }).observe(pill, { childList: true, characterData: true, subtree: true });
+    fixPill();
+  }
+
+  /* the back arrow in the account header is a dead end next to the bottom nav */
+  function hideBackArrow() {
+    var a = document.getElementById("nx-app");
+    if (!a) return;
+    var bs = a.querySelectorAll(".close-app");
+    for (var i = 0; i < bs.length; i++) if (bs[i].style.display !== "none") bs[i].style.display = "none";
+  }
+
   var busy = false;
   setInterval(function () {
     if (busy) return;
     busy = true;
-    try { paintNav(); highlight(); deBilingual(); header(); } catch (e) {}
+    try { paintNav(); highlight(); deBilingual(); header(); watchPill(); fixPill(); hideBackArrow(); } catch (e) {}
     busy = false;
   }, 300);
 })();
