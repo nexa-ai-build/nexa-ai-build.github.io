@@ -68,7 +68,7 @@
     "#topbar .brand-txt small{display:block !important;color:#9c9c9c !important;font-size:8.5px !important;line-height:1.2 !important;white-space:nowrap !important;margin:0 !important}" +
     "#topbar #btn-account{display:none !important}" +
     "#nx-app .close-app{position:fixed !important;top:23px !important;inset-inline-start:24px !important;inset-inline-end:auto !important;width:34px !important;height:34px !important;z-index:60 !important}" +
-    "#nx-app[data-nxview=\"chat\"] .close-app{display:none !important}" +
+    "#view-chat button[data-back]{display:none !important}" +
     "body:not(.nx-app-open) .mhead > span.m-burger:first-child{display:none !important}" +
     "body.nx-app-open #nxc{top:24px !important;left:24px !important;right:auto !important}" +
     "body:not(.nx-app-open) #nxc{top:16px !important;left:24px !important;right:auto !important}" +
@@ -806,6 +806,22 @@
   function wireChatBack() {
     if (window.__nxChatBack) return;
     window.__nxChatBack = 1;
+    document.addEventListener("click", function (ev) {
+      var a = app();
+      if (!a || a.getAttribute("data-nxview") !== "chat") return;
+      var t = ev.target;
+      while (t && t !== document) {
+        if (t.classList && t.classList.contains("close-app")) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          ev.stopPropagation();
+          go("home");
+          syncTabs();
+          return;
+        }
+        t = t.parentNode;
+      }
+    }, true);
     document.addEventListener("click", function (ev) {
       var t = ev.target;
       while (t && t !== document) {
