@@ -958,3 +958,42 @@
   else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
+
+/* ===== v53: tap delivery net — a tap must survive a re-render that replaces the node under the finger ===== */
+(function () {
+  "use strict";
+  if (window.__nxTapNet) return;
+  window.__nxTapNet = 1;
+  var down = null;
+  function nxView() {
+    var a = document.getElementById("nx-app");
+    return a ? { v: a.getAttribute("data-nxview") || "", h: a.hasAttribute("hidden") } : { v: "", h: true };
+  }
+  function clickableOf(el) {
+    if (!el || !el.closest) return null;
+    return el.closest('button,a,[role="button"],[data-back],[data-nx],#nx-app .tab,input,label,select,textarea');
+  }
+  document.addEventListener("pointerdown", function (e) {
+    var st = nxView();
+    down = { el: e.target, x: e.clientX, y: e.clientY, t: Date.now(), v: st.v, h: st.h };
+  }, true);
+  document.addEventListener("pointerup", function (e) {
+    var d = down; down = null;
+    if (!d || !d.el) return;
+    if (Date.now() - d.t > 1500) return;
+    if (document.contains(d.el)) return;
+    var st = nxView();
+    if (st.v !== d.v || st.h !== d.h) return;
+    var x = e.clientX || d.x, y = e.clientY || d.y;
+    var t = clickableOf(document.elementFromPoint(x, y)) || clickableOf(document.elementFromPoint(d.x, d.y));
+    if (!t) return;
+    window.__nxSwallowClick = Date.now() + 450;
+    try { t.click(); } catch (err) {}
+  }, true);
+  document.addEventListener("click", function (e) {
+    if (e.isTrusted && Date.now() < (window.__nxSwallowClick || 0)) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+    }
+  }, true);
+})();
