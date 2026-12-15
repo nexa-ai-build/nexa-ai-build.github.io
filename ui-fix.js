@@ -562,7 +562,7 @@
       var num = m ? m[0] : "";
       if (!num && u && u.credits != null && !isNaN(Number(u.credits))) num = String(Number(u.credits));
       if (!num) num = "0";
-      var label = num + " · free";
+      var label = num + " طلب";
       if ((c.textContent || "").trim() !== label) c.textContent = label;
       if (pill) {
         var want = "الرصيد: " + label;
@@ -1388,4 +1388,113 @@
   setTimeout(unify, 300);
   setTimeout(unify, 1200);
   setTimeout(unify, 3000);
+})();
+
+/* ===== v70: new-chat really starts empty, Arabic-only headings, nav highlight, header icons ===== */
+(function () {
+  "use strict";
+  if (window.__nxV70) return;
+  window.__nxV70 = 1;
+
+  /* the restore module in app.js refills an empty thread with the last server
+     conversation; a hidden marker keeps it from repainting a brand new chat */
+  function guardNewChat() {
+    var th = document.getElementById("thread");
+    if (!th) return;
+    var real = th.querySelector('.msg:not(.nx-ghost)');
+    if (real) return;
+    if (!th.querySelector('.nx-ghost')) {
+      var g = document.createElement("div");
+      g.className = "msg nx-ghost";
+      g.style.display = "none";
+      th.appendChild(g);
+    }
+    var nodes = th.querySelectorAll("div,p,span");
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.children.length === 0 && /المفتاح على السيرفر|بالسحابة/.test(n.textContent || "")) {
+        n.textContent = "اكتب سؤالك وهنرد عليك.";
+      }
+    }
+  }
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("#btn-new-chat") : null;
+    if (!b) return;
+    setTimeout(guardNewChat, 0);
+    setTimeout(guardNewChat, 400);
+  }, false);
+
+  /* one language: drop an English lead-in from a heading ("NEXA Brain — العقل") */
+  function deBilingual() {
+    var bs = document.querySelectorAll("#view-dashboard b, #view-dashboard h3, #view-dashboard h4, #mhome b");
+    for (var i = 0; i < bs.length; i++) {
+      var el = bs[i], t = (el.textContent || "").trim();
+      if (t.length > 60) continue;
+      var m = t.match(/^([A-Za-z][A-Za-z0-9 .&\/+-]{1,28})\s+—\s+(.+)$/);
+      if (m) el.textContent = m[2].trim();
+    }
+  }
+
+  /* the bottom nav lights the right item on every screen, whatever the view key is */
+  var KEYS = {
+    home: ["home"], library: ["library"], notifications: ["notifications", "bell"],
+    bell: ["notifications", "bell"], dashboard: ["account", "dashboard"],
+    account: ["account", "dashboard"], chat: ["chat", "agent", "studio", "video"]
+  };
+  function highlight() {
+    var a = document.getElementById("nx-app");
+    if (!a) return;
+    var v = a.getAttribute("data-nxview") || "home";
+    var ok = KEYS[v] || ["home"];
+    var items = a.querySelectorAll("nav.mnav a[data-m]");
+    var hit = false;
+    for (var i = 0; i < items.length; i++) {
+      var m = items[i].getAttribute("data-m");
+      var on = ok.indexOf(m) !== -1;
+      if (on) hit = true;
+      if (items[i].classList.contains("on") !== on) items[i].classList.toggle("on", on);
+    }
+    if (!hit && v === "notifications") {
+      var bell = a.querySelector('nav.mnav a[data-m="bell"], nav.mnav a[data-m="notifications"]');
+      if (bell) bell.classList.add("on");
+    }
+  }
+
+  /* the fake hamburger in the home header does nothing: drop it.
+     the icon on the right opens notifications. */
+  function header() {
+    var head = document.querySelector(".mhead");
+    if (!head) return;
+    var burgers = head.querySelectorAll(".m-burger");
+    for (var i = 0; i < burgers.length; i++) {
+      var b = burgers[i];
+      var uses = b.querySelectorAll("use");
+      var isBell = false;
+      for (var j = 0; j < uses.length; j++) {
+        var h = uses[j].getAttribute("href") || uses[j].getAttribute("xlink:href") || "";
+        if (/bell/.test(h)) isBell = true;
+      }
+      if (!isBell) {
+        if (b.style.display !== "none") b.style.display = "none";
+      } else if (!b.__nxBell) {
+        b.__nxBell = 1;
+        b.style.cursor = "pointer";
+        b.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var link = document.querySelector('nav.mnav a[data-m="bell"], nav.mnav a[data-m="notifications"]');
+          if (link) link.click();
+        }, true);
+      }
+    }
+  }
+
+  var busy = false;
+  setInterval(function () {
+    if (busy) return;
+    busy = true;
+    try { highlight(); deBilingual(); header(); } catch (e) {}
+    busy = false;
+  }, 600);
 })();
