@@ -2273,3 +2273,18 @@
   st.textContent = css;
   document.head.appendChild(st);
 })();
+
+/* ===== v99: the home cards stop reserving empty height ===== */
+(function () {
+  "use strict";
+  if (window.__nxV99) return;
+  window.__nxV99 = 1;
+  var st = document.createElement("style");
+  st.id = "nx-v99";
+  st.textContent = [
+    '#nx-app .sect{min-height:0 !important;height:auto !important}',
+    '#nx-app .sect .sub{height:auto !important;max-height:15px !important;line-height:1.5 !important}',
+    '#nx-app .sect .ti{flex:0 0 auto !important}'
+  ].join("");
+  document.head.appendChild(st);
+})();
