@@ -82,6 +82,8 @@
     "body.nx-app-open nav.mnav{display:flex !important}" +
     "#nx-app nav.mnav{position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;z-index:50 !important}" +
     "#nx-app #mhome{padding-bottom:96px}" +
+    "#nx-app .views{min-height:calc(100vh - 138px) !important}" +
+    "#nx-app[data-nxview=\"chat\"] .views{height:calc(100vh - 138px) !important;min-height:0 !important}" +
     "#nx-app[data-nxview=\"chat\"] #view-chat{display:flex !important;flex-direction:column !important;height:100% !important;min-height:0 !important}" +
     "#nx-app #view-chat .thread{flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important}" +
     "#nx-app #view-chat .composer{flex:0 0 auto !important;margin-top:auto !important}" +
