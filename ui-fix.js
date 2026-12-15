@@ -1766,6 +1766,7 @@
   window.__nxV79 = 1;
   window.__nxV80 = 1;
   window.__nxV81 = 1;
+  window.__nxV82 = 1;
 
   var st = document.createElement("style");
   st.id = "nx-v79";
@@ -1785,6 +1786,9 @@
     '#nx-app .hdr{gap:6px !important;padding-left:10px !important;padding-right:10px !important;max-width:100% !important}',
     '#nx-app .hdr .pill{font-size:12px !important;padding:6px 10px !important}',
     '#nx-app .hero, #nx-app .trust, #nx-app .foot{max-width:100% !important}',
+    '#nx-app .hdr{display:none !important}',
+    '#nx-app{padding-bottom:78px !important}',
+    '#nx-app #views, #nx-app #mhome{padding-bottom:78px !important}',
     '}'
   ].join("\n");
   document.head.appendChild(st);
