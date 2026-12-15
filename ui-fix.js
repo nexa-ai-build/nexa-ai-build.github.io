@@ -2129,3 +2129,27 @@
   else setTimeout(routeFromUrl, 500);
   window.addEventListener("load", function () { setTimeout(routeFromUrl, 400); });
 })();
+
+/* ===== v94: the chat header reads the same before and after a refresh ===== */
+(function () {
+  "use strict";
+  if (window.__nxV94) return;
+  window.__nxV94 = 1;
+  function badgeEl() {
+    var ct = document.querySelector("#view-chat .chat-title");
+    if (!ct) return null;
+    var spans = [].slice.call(ct.querySelectorAll("span"));
+    for (var i = 0; i < spans.length; i++) {
+      if ((spans[i].id || "") !== "nx-credits" && !/كريديت/.test(spans[i].textContent || "")) return spans[i];
+    }
+    return null;
+  }
+  function pin() {
+    var b = document.getElementById("chat-mode-title");
+    if (b && (b.textContent || "").trim() === "محادثة ذكية") b.textContent = "محادثة";
+    var bd = badgeEl();
+    if (bd && (bd.textContent || "").trim() === "NEXA Chat") bd.textContent = "NEXA AI";
+  }
+  setInterval(pin, 700);
+  document.addEventListener("click", function () { setTimeout(pin, 300); }, true);
+})();
