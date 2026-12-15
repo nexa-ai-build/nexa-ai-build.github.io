@@ -1088,10 +1088,27 @@
       if (u && u.getAttribute("href") === "#i-back" && b.style.display !== "none") b.style.display = "none";
     });
   }
+  function renameAccountTitle() {
+    var v = accountView();
+    if (!v) return;
+    var t = v.querySelector(".chat-title");
+    if (!t) return;
+    var OLD = "\u0644\u0648\u062d\u0629 \u0627\u0644\u062a\u062d\u0643\u0645";
+    var NEW = "\u062d\u0633\u0627\u0628\u064a";
+    for (var i = 0; i < t.childNodes.length; i++) {
+      var n = t.childNodes[i];
+      if (n.nodeType === 3 && n.nodeValue && n.nodeValue.indexOf(OLD) >= 0) {
+        n.nodeValue = n.nodeValue.replace(OLD, NEW);
+        return;
+      }
+    }
+    var b = t.querySelector("b,strong");
+    if (b && (b.textContent || "").indexOf(OLD) >= 0) b.textContent = (b.textContent || "").replace(OLD, NEW);
+  }
   window.__nxTick = 0;
   setInterval(function () {
     window.__nxTick++;
-    try { if (window.__nxSyncTabs) window.__nxSyncTabs(); hideAccountBack(); } catch (e) {}
+    try { if (window.__nxSyncTabs) window.__nxSyncTabs(); hideAccountBack(); renameAccountTitle(); } catch (e) {}
   }, 600);
   document.addEventListener("pointerup", function () { setTimeout(function () { try { if (window.__nxSyncTabs) window.__nxSyncTabs(); } catch (e) {} }, 120); }, true);
   var iv = setInterval(function () {
