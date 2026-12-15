@@ -2216,3 +2216,60 @@
   if (document.readyState === "complete") setTimeout(warm, 900);
   else window.addEventListener("load", function () { setTimeout(warm, 900); });
 })();
+
+/* ===== v98: the same design, one size down on every screen ===== */
+(function () {
+  "use strict";
+  if (window.__nxV98) return;
+  window.__nxV98 = 1;
+
+  var css = [
+    /* ---- home: shorter hero ---- */
+    '#nx-app .hero{height:210px !important;min-height:210px !important;max-height:210px !important}',
+    '#nx-app .hero .mplanet{height:210px !important;width:100% !important;object-fit:cover !important}',
+    '#nx-app .hero-in{padding:8px 12px 10px !important}',
+    '#nx-app .m-hello b{font-size:14.5px !important;line-height:1.35 !important}',
+    '#nx-app .m-hello span{font-size:11px !important}',
+    '#nx-app .hero h1{font-size:26px !important;margin:2px 0 0 !important}',
+    '#nx-app .hero p{font-size:11.5px !important;margin:2px 0 8px !important}',
+    '#nx-app .search{height:42px !important}',
+    '#nx-app .search input{font-size:12.5px !important}',
+    /* ---- home: smaller cards, tighter rows, one-line description ---- */
+    '#nx-app .sects{gap:9px !important;padding:0 10px 6px !important;margin-top:10px !important}',
+    '#nx-app .sect{padding:8px 6px !important;gap:3px !important;border-radius:12px !important}',
+    '#nx-app .sect .ti{width:34px !important;height:34px !important}',
+    '#nx-app .sect .ti-img{width:34px !important;height:34px !important}',
+    '#nx-app .sect b{font-size:11.5px !important;line-height:1.3 !important}',
+    '#nx-app .sect .sub{display:block !important;font-size:9px !important;line-height:1.4 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}',
+    '#nx-app .sect .state{font-size:8px !important;padding:1px 5px !important}',
+    /* ---- every screen: less padding, tighter sections, one step smaller ---- */
+    '#nx-app .card{padding:12px !important;margin:10px !important;border-radius:13px !important}',
+    '#nx-app .card b{font-size:13.5px !important}',
+    '#nx-app .card p{font-size:11.5px !important;line-height:1.6 !important}',
+    '#nx-app .stat-grid{gap:8px !important;margin:10px !important}',
+    '#nx-app .stat{padding:10px !important}',
+    '#nx-app .nx-empty{padding:18px 12px !important;margin-top:16px !important}',
+    '#nx-app .nx-empty b{font-size:13.5px !important}',
+    /* ---- chat: tighter header, bubbles and gap above the tab bar ---- */
+    '#nx-app .chat-head{min-height:50px !important;padding:5px 10px !important}',
+    '#nx-app .chat-title b{font-size:13.5px !important}',
+    '#nx-app .chat-title span{font-size:9.5px !important}',
+    '#nx-app .thread{gap:7px !important;padding:8px 10px 8px !important}',
+    '#nx-app .msg{padding:9px 11px !important;font-size:12.5px !important;line-height:1.6 !important;border-radius:12px !important}',
+    '#nx-app .composer{padding:6px 10px !important}',
+    '#nx-app .askbar{height:44px !important}',
+    '#nx-app #thread{padding-bottom:58px !important}',
+    /* ---- header + tab bar: same or slightly smaller ---- */
+    '#nx-app .mhead{padding:6px 12px 5px 14px !important}',
+    '#nx-app .mhead .m-brand b{font-size:13.5px !important}',
+    '#nx-app .mhead .m-brand small{font-size:9px !important}',
+    '#nx-app nav.mnav a{font-size:9.5px !important}',
+    /* ---- nothing may scroll sideways ---- */
+    'html,body{overflow-x:hidden !important}',
+    '#nx-app{overflow-x:hidden !important}'
+  ].join("");
+  var st = document.createElement("style");
+  st.id = "nx-v98";
+  st.textContent = css;
+  document.head.appendChild(st);
+})();
