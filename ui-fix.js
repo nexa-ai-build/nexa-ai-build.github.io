@@ -1815,3 +1815,67 @@
 
   setInterval(clearStaleCreditCard, 700);
 })();
+
+/* ===== v88: one header on every width, and a login button in the signed-out credits card ===== */
+(function () {
+  "use strict";
+  if (window.__nxV88) return;
+  window.__nxV88 = 1;
+
+  var css = [
+    '#nx-app .mhead{display:flex !important;align-items:flex-start !important;justify-content:space-between !important;',
+    'flex-direction:row !important;direction:ltr !important;padding:8px 12px 6px 14px !important;gap:8px !important}',
+    '#nx-app .mhead .m-brand{display:flex !important;flex-direction:column !important;align-items:flex-start !important;',
+    'justify-content:flex-start !important;direction:ltr !important;text-align:left !important;line-height:1.14 !important;',
+    'gap:1px !important;flex:0 1 auto !important;min-width:0 !important}',
+    '#nx-app .mhead .m-brand svg{display:block !important;margin:0 0 5px 0 !important;flex:0 0 auto !important}',
+    '#nx-app .mhead .m-brand b{display:block !important;white-space:nowrap !important;margin:0 !important;font-size:15px !important}',
+    '#nx-app .mhead .m-brand small{display:block !important;white-space:nowrap !important;margin:0 !important;font-size:10px !important;opacity:.72 !important}',
+    '#nx-app .mhead .m-burger{align-self:flex-start !important;margin-top:2px !important}',
+    '#nx-card-login{display:block !important;width:100% !important;margin-top:10px !important;background:#EFCF7E !important;',
+    'color:#111 !important;border:0 !important;border-radius:10px !important;padding:11px 14px !important;',
+    'font:700 14px Cairo,sans-serif !important;cursor:pointer !important}'
+  ].join("");
+  var st = document.createElement("style");
+  st.id = "nx-v88";
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  function loginTrigger() {
+    var b = [].slice.call(document.querySelectorAll("#nx-app button, #nx-app a")).filter(function (x) {
+      return x.id !== "nx-card-login" && (x.textContent || "").trim() === "تسجيل الدخول";
+    });
+    return b[0] || null;
+  }
+
+  function ensureCardLogin() {
+    var NC = window.NexaCloud;
+    if (!NC) return;
+    var signed = !!NC.user;
+    var req = document.getElementById("nx-req-btn");
+    if (req) req.style.display = signed ? "" : "none";
+    var old = document.getElementById("nx-card-login");
+    if (signed) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+    if (old) return;
+    var all = [].slice.call(document.querySelectorAll("#nx-app div, #nx-app p, #nx-app section"));
+    var host = null;
+    for (var i = 0; i < all.length; i++) {
+      if ((all[i].textContent || "").indexOf("تشوف رصيدك") !== -1) host = all[i];
+    }
+    if (!host) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "nx-card-login";
+    btn.textContent = "تسجيل الدخول";
+    btn.addEventListener("click", function () {
+      var trg = loginTrigger();
+      if (trg) { trg.click(); return; }
+      var nav = document.querySelector('#nx-app nav.mnav a[data-m="account"]');
+      if (nav) nav.click();
+    });
+    var card = (host.parentNode && host.parentNode.tagName === "DIV") ? host.parentNode : host;
+    card.appendChild(btn);
+  }
+  setInterval(ensureCardLogin, 900);
+  document.addEventListener("click", function () { setTimeout(ensureCardLogin, 400); }, true);
+})();
