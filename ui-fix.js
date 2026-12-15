@@ -1688,13 +1688,20 @@
     setTimeout(function () {
       var ci = document.getElementById("chat-input");
       var form = document.getElementById("chatbar");
-      if (!ci || !form) return;
+      if (!ci) return;
       ci.value = t;
+      try { ci.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+      var NC = window.NexaCloud;
+      if (!NC || !NC.user) {
+        toast("سجّل الدخول عشان تكمّل المحادثة، ورسالتك مستنية هنا.");
+        return;
+      }
+      if (!form) return;
       try {
         if (form.requestSubmit) form.requestSubmit();
         else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
       } catch (e) {}
-    }, 120);
+    }, 140);
   }
   document.addEventListener("submit", function (ev) {
     if (!ev.target || ev.target.id !== "askbar") return;
@@ -1758,6 +1765,7 @@
   if (window.__nxV79) return;
   window.__nxV79 = 1;
   window.__nxV80 = 1;
+  window.__nxV81 = 1;
 
   var st = document.createElement("style");
   st.id = "nx-v79";
