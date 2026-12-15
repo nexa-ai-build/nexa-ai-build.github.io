@@ -87,6 +87,7 @@
     "#nx-app[data-nxview=\"chat\"] #view-chat{display:flex !important;flex-direction:column !important;height:100% !important;min-height:0 !important}" +
     "#nx-app #view-chat .thread{flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important}" +
     "#nx-app #view-chat .composer{flex:0 0 auto !important;margin-top:auto !important}" +
+    "#nx-app .close-app{display:none !important}" +
     ".sheet-wrap{z-index:2147482500 !important}" +
     ".sheet-scrim{z-index:2147482501 !important}" +
     ".sheet{z-index:2147482502 !important}" +
