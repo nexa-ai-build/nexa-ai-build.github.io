@@ -1395,6 +1395,7 @@
   "use strict";
   if (window.__nxV70) return;
   window.__nxV70 = 1;
+  window.__nxV74 = 1;
 
   /* the restore module in app.js refills an empty thread with the last server
      conversation; a hidden marker keeps it from repainting a brand new chat */
@@ -1535,7 +1536,7 @@
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i];
       var r = b.getBoundingClientRect();
-      if (r.width && r.top < 70 && b.style.display !== "none") b.style.display = "none";
+      if (r.width && r.top < 70 && b.parentNode) b.parentNode.removeChild(b);
     }
   }
 
