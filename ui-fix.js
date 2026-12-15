@@ -1556,6 +1556,7 @@
   if (window.__nxV75) return;
   window.__nxV75 = 1;
   window.__nxV76 = 1;
+  window.__nxV77 = 1;
 
   /* the centre button had collapsed to 20px wide */
   var st = document.createElement("style");
@@ -1662,17 +1663,47 @@
     }
   }, true);
 
-  /* the home search must land in the chat, with the message visible */
+  /* the home search used to reload the page; take it over and send it in the chat */
+  function homeInput() {
+    var ins = document.querySelectorAll("input");
+    for (var i = 0; i < ins.length; i++) {
+      if (/اسأل NEXA AI/.test(ins[i].placeholder || "")) return ins[i];
+    }
+    return null;
+  }
+  function sendFromHome() {
+    var inp = homeInput();
+    var t = inp ? String(inp.value || "").trim() : "";
+    if (inp) inp.value = "";
+    if (!t) { go("chat"); setUrl("chat"); return; }
+    go("chat"); setUrl("chat");
+    setTimeout(function () {
+      var ci = document.getElementById("chat-input");
+      var form = document.getElementById("chatbar");
+      if (!ci || !form) return;
+      ci.value = t;
+      try {
+        if (form.requestSubmit) form.requestSubmit();
+        else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      } catch (e) {}
+    }, 120);
+  }
   document.addEventListener("submit", function (ev) {
     if (!ev.target || ev.target.id !== "askbar") return;
-    setTimeout(function () { go("chat"); setUrl("chat"); }, 60);
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+    sendFromHome();
   }, true);
   document.addEventListener("keydown", function (ev) {
     if (ev.key !== "Enter") return;
     var i = ev.target;
     if (!i || i.tagName !== "INPUT") return;
     if (!/اسأل NEXA AI/.test(i.placeholder || "")) return;
-    setTimeout(function () { go("chat"); setUrl("chat"); }, 80);
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+    sendFromHome();
   }, true);
 
   /* keep the url on the screen the user is looking at */
