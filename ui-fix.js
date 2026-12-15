@@ -846,14 +846,8 @@
     if (!btn || btn.getAttribute("data-nxback") === "1") return;
     var clone = btn.cloneNode(true);
     clone.setAttribute("data-nxback", "1");
-    clone.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-      var v = a.getAttribute("data-nxview") || "";
-      if (v === "chat" || v === "library" || v === "notifications") { go("home"); syncTabs(); }
-      else if (window.__nxShowLanding) { window.__nxShowLanding(); }
-    }, true);
+    /* navigation is handled once on pointerdown (wireBackPointer); a click handler here
+       would run after that and re-close the app now that the view is already home. */
     if (btn.parentNode) btn.parentNode.replaceChild(clone, btn);
   }
 
