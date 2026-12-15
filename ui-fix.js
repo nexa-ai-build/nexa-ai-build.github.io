@@ -73,6 +73,7 @@
     "#nx-app[data-nxview=\"dashboard\"] #topbar,#nx-app[data-nxview=\"account\"] #topbar{display:none !important}" +
     "#nxc{display:none !important}" +
     "#view-chat{padding-bottom:112px !important}" +
+    "#nx-app[data-nxview=\"chat\"] .tab[data-tab=\"home\"],#nx-app[data-nxview=\"tools\"] .tab[data-tab=\"home\"],#nx-app[data-nxview=\"dashboard\"] .tab[data-tab=\"dashboard\"],#nx-app[data-nxview=\"account\"] .tab[data-tab=\"dashboard\"]{color:#EFCF7E !important;opacity:1 !important}" +
     "body:not(.nx-app-open) .mhead > span.m-burger:first-child{display:none !important}" +
     "body.nx-app-open #nxc{top:24px !important;left:24px !important;right:auto !important}" +
     "body:not(.nx-app-open) #nxc{top:16px !important;left:24px !important;right:auto !important}" +
