@@ -69,7 +69,7 @@
     "#topbar #btn-account{display:none !important}" +
     "#nx-app .close-app{position:fixed !important;top:23px !important;inset-inline-start:24px !important;inset-inline-end:auto !important;width:34px !important;height:34px !important;z-index:60 !important}" +
     "#view-chat button[data-back],#view-library button[data-back],#view-notifications button[data-back]{display:none !important}" +
-    "#nx-app[data-nxview=\"home\"] .close-app,#nx-app[data-nxview=\"account\"] .close-app,#nx-app[data-nxview=\"tools\"] .close-app{display:none !important}" +
+    "#nx-app[data-nxview=\"account\"] .close-app,#nx-app[data-nxview=\"tools\"] .close-app{display:none !important}" +
     "body:not(.nx-app-open) .mhead > span.m-burger:first-child{display:none !important}" +
     "body.nx-app-open #nxc{top:24px !important;left:24px !important;right:auto !important}" +
     "body:not(.nx-app-open) #nxc{top:16px !important;left:24px !important;right:auto !important}" +
@@ -817,6 +817,22 @@
     }, true);
   }
 
+  function wireBackPointer() {
+    if (window.__nxBackPtr) return;
+    window.__nxBackPtr = 1;
+    window.addEventListener("pointerup", function (ev) {
+      var a = app();
+      if (!a) return;
+      var v = a.getAttribute("data-nxview") || "";
+      if (v !== "chat" && v !== "library" && v !== "notifications") return;
+      var t = ev.target;
+      while (t && t !== window) {
+        if (t.classList && t.classList.contains("close-app")) { go("home"); syncTabs(); return; }
+        t = t.parentNode;
+      }
+    }, true);
+  }
+
   function wireHeaderBack() {
     var a = app();
     if (!a) return;
@@ -923,6 +939,7 @@
     wireHeaderBack();
     wireChatBack();
     wireBackClicks();
+    wireBackPointer();
     buildAccount();
     paintAccount();
     wireComposer();
