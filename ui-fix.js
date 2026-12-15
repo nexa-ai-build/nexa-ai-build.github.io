@@ -1956,11 +1956,11 @@
 /* ===== v91: messages survive a refresh, ?open= routing, toast off the titles, one library empty state ===== */
 (function () {
   "use strict";
-  if (window.__nxV91) return;
-  window.__nxV91 = 1;
+  if (window.__nxV92) return;
+  window.__nxV92 = 1;
 
   var st = document.createElement("style");
-  st.id = "nx-v91";
+  st.id = "nx-v92";
   st.textContent = [
     '#toast{top:auto !important;bottom:96px !important;left:50% !important;transform:translateX(-50%) !important;max-width:88vw !important}',
     'html,body,#nx-app{scrollbar-width:none !important;-ms-overflow-style:none !important}',
@@ -2049,22 +2049,31 @@
   }
 
   /* ---------- ?open= must survive a refresh ---------- */
+  function curView() {
+    var on = document.querySelector("#nx-app nav.mnav a.on");
+    var m = on ? (on.getAttribute("data-m") || "home") : "home";
+    if (m === "bell") return "notifications";
+    return m;
+  }
+  var ROUTE_TRIES = 0;
   function routeFromUrl() {
     var m = /[?&]open=([a-z]+)/i.exec(location.search);
     if (!m) return;
-    var v = m[1].toLowerCase();
-    if (["chat", "account", "library", "notifications", "home"].indexOf(v) < 0) return;
-    var a = document.querySelector('#nx-app nav.mnav a[data-m="' + v + '"]') || document.querySelector('#nx-app a[data-m="' + v + '"]');
-    if (a) a.click();
-    setTimeout(function () {
-      if (location.search.indexOf("open=") < 0) history.replaceState(null, "", "?open=" + v);
-    }, 400);
+    var want = m[1].toLowerCase();
+    if (["chat", "account", "library", "notifications", "home"].indexOf(want) < 0) return;
+    var nav = want === "notifications" ? "bell" : want;
+    (function attempt() {
+      if (curView() === want) { syncUrl(); return; }
+      if (ROUTE_TRIES++ > 12) return;
+      var a = document.querySelector('#nx-app nav.mnav a[data-m="' + nav + '"]');
+      if (a) a.click();
+      setTimeout(attempt, 400);
+    })();
   }
   function syncUrl() {
-    var app = document.getElementById("nx-app");
-    if (!app) return;
-    var v = app.getAttribute("data-nxview") || "home";
-    if (location.search.indexOf("open=") < 0) history.replaceState(null, "", "?open=" + v);
+    var v = curView();
+    var want = "?open=" + v;
+    if (location.search !== want) history.replaceState(null, "", want);
   }
 
   /* ---------- one library empty state ---------- */
