@@ -793,6 +793,25 @@
       else t.classList.remove("active");
     }
   }
+  function wireChatBack() {
+    if (window.__nxChatBack) return;
+    window.__nxChatBack = 1;
+    document.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== document) {
+        if (t.getAttribute && t.getAttribute("data-back") != null && t.closest && t.closest("#view-chat")) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          ev.stopPropagation();
+          go("home");
+          syncTabs();
+          return;
+        }
+        t = t.parentNode;
+      }
+    }, true);
+  }
+
   function startTabSync() {
     if (window.__nxTabSync) return;
     window.__nxTabSync = 1;
@@ -808,6 +827,7 @@
 
   function boot() {
     startTabSync();
+    wireChatBack();
     buildHome();
     bindHomeTab();
     bindAccountTab();
@@ -830,6 +850,7 @@
     bindOtherTabs();
     watchViews();
     syncTabs();
+    wireChatBack();
     buildAccount();
     paintAccount();
     wireComposer();
