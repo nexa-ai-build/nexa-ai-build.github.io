@@ -57,6 +57,7 @@
     "img.mplanet{max-width:100%}" +
     "body.nx-app-open main.main,body.nx-app-open nav.mnav,body.nx-app-open aside.side{display:none !important}" +
     "svg.sprite{position:absolute !important;width:0 !important;height:0 !important;overflow:hidden !important}" +
+    ".nxa-note{font-size:12px;line-height:1.8;color:#9a9a9a;margin:6px 0 0}" +
     "body.nxc-open #nxc-toggle,body:has(#nxc-card.open) #nxc-toggle{visibility:hidden !important}" +
     "#nx-app[data-nxview=\"account\"] .views{display:none !important}" +
     "#nx-app[data-nxview=\"account\"] #topbar,#nx-app[data-nxview=\"tools\"] #topbar{display:flex !important}" +
@@ -479,8 +480,8 @@
       '<button type="button" class="nxa-btn nxa-only-out" id="nxa-login">تسجيل الدخول</button>' +
       '<div class="nxa-card nxa-only-in" id="nxa-recharge-box">' +
       '<p class="nxa-k">شحن الرصيد</p>' +
-      '<p class="nxa-v" style="font-size:13px;line-height:1.8;font-weight:600">الشحن بالطلب — كلّمنا وهنضيف الرصيد على حسابك</p>' +
-      '<a class="nxa-btn" id="nxa-recharge" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:12px">اطلب شحن على واتساب</a>' +
+      '<p class="nxa-v" id="nxa-recharge-balance">—</p>' +
+      '<p class="nxa-note">الشحن بيتم بالطلب.</p>' +
       "</div>" +
       '<button type="button" class="nxa-btn ghost nxa-only-in" id="nxa-out">خروج من الحساب</button>' +
       '<button type="button" class="nxa-btn ghost" id="nxa-settings">الإعدادات</button>' +
@@ -521,12 +522,12 @@
     }
     var st = document.getElementById("nxa-status");
     if (st) st.textContent = u ? "متصل" : "غير متصل";
-    var rb = document.getElementById("nxa-recharge");
+    var rb = document.getElementById("nxa-recharge-balance");
     if (rb) {
-      var mail = (u && u.email) ? String(u.email) : "";
-      var txt = "عايز أشحن رصيد حسابي في NEXA AI" + (mail ? "\nالإيميل: " + mail : "");
-      var href = "https://wa.me/201025790288?text=" + encodeURIComponent(txt);
-      if (rb.getAttribute("href") !== href) rb.setAttribute("href", href);
+      var bal = document.getElementById("nxa-credits");
+      var btxt = bal ? (bal.textContent || "").trim() : "";
+      if (!btxt || btxt === "—") btxt = "0 · free";
+      if ((rb.textContent || "").trim() !== btxt) rb.textContent = btxt;
     }
   }
 
