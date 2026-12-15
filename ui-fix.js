@@ -782,11 +782,12 @@
   }
 
   function syncTabs() {
+    window.__nxSyncTabs = syncTabs;
     var a = app();
     if (!a) return;
     var v = a.getAttribute("data-nxview") || "";
     if (v === "dashboard") v = "account";
-    if (v === "chat" || v === "agent" || v === "studio" || v === "video") v = "home";
+    if (v === "chat" || v === "agent" || v === "studio" || v === "video" || v === "tools") v = "home";
     var tabs = a.querySelectorAll(".tab");
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i];
@@ -1076,6 +1077,15 @@
   document.addEventListener("submit", function (e) {
     if (e.target && e.target.id === "chatbar") setTimeout(keepComposerVisible, 250);
   }, true);
+  function hideAccountBack() {
+    var v = accountView();
+    if (!v) return;
+    [].forEach.call(v.querySelectorAll(".chat-head button"), function (b) {
+      var u = b.querySelector("use");
+      if (u && u.getAttribute("href") === "#i-back" && b.style.display !== "none") b.style.display = "none";
+    });
+  }
+  setInterval(function () { if (window.__nxSyncTabs) window.__nxSyncTabs(); hideAccountBack(); }, 700);
   var iv = setInterval(function () {
     addEntry();
     if (document.getElementById("nx-tools-entry")) clearInterval(iv);
