@@ -525,6 +525,9 @@
     var host=v.querySelector('[data-nx-list]');
     if(!host){host=document.createElement('div');host.className='panel-list';host.setAttribute('data-nx-list','1');v.appendChild(host);}
     var items=[];try{items=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){items=[];}
+    var sig=key+'|'+JSON.stringify(items.slice(0,60));
+    if(host.__nxSig===sig)return;
+    host.__nxSig=sig;
     if(!items||!items.length){host.innerHTML='<div class="empty">'+empty+'</div>';return;}
     host.innerHTML=items.slice(0,60).map(function(it){
       var t=(it&&(it.title||it.text||it.name))||'عنصر';var k=(it&&it.kind)||'';
@@ -591,7 +594,7 @@
 })();
 </script>
 <script src="app.js?v=76"></script>
-<script src="ui-fix.js?v=52"></script>
+<script src="ui-fix.js?v=53"></script>
 <script src="bridge.js?v=13"></script>
 <script src="nexa-cloud.js?v=13" defer></script>
 <script>try{if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});}if(window.caches&&caches.keys){caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})});}}catch(e){}</script></body>
