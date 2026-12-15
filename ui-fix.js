@@ -820,7 +820,7 @@
   function wireBackPointer() {
     if (window.__nxBackPtr) return;
     window.__nxBackPtr = 1;
-    window.addEventListener("pointerup", function (ev) {
+    function onPress(ev) {
       var a = app();
       if (!a) return;
       var v = a.getAttribute("data-nxview") || "";
@@ -830,7 +830,9 @@
         if (t.classList && t.classList.contains("close-app")) { go("home"); syncTabs(); return; }
         t = t.parentNode;
       }
-    }, true);
+    }
+    window.addEventListener("pointerdown", onPress, true);
+    window.addEventListener("pointerup", onPress, true);
   }
 
   function wireHeaderBack() {
