@@ -72,8 +72,8 @@
     "#nx-app[data-nxview=\"account\"] .close-app,#nx-app[data-nxview=\"dashboard\"] .close-app{display:none !important}" +
     "#nx-app[data-nxview=\"dashboard\"] #topbar,#nx-app[data-nxview=\"account\"] #topbar{display:none !important}" +
     "#nxc-toggle{display:none !important}" +
-    "body.nxc-open #nxc{display:block !important;top:50% !important;left:50% !important;transform:translate(-50%,-50%) !important;z-index:2147483000 !important}" +
-    "body.nxc-open #nxc-card{margin-top:0 !important;max-height:82vh !important;width:min(320px,92vw) !important}" +
+    "html body.nxc-open #nxc{display:block !important;top:50% !important;left:50% !important;right:auto !important;bottom:auto !important;transform:translate(-50%,-50%) !important;z-index:2147483000 !important}" +
+    "html body.nxc-open #nxc-card{margin-top:0 !important;max-height:82vh !important;width:min(320px,92vw) !important;box-shadow:0 24px 60px rgba(0,0,0,.75) !important}" +
     "#view-chat{padding-bottom:112px !important}" +
     "#nx-app[data-nxview=\"dashboard\"] .close-app{display:flex !important;align-items:center;justify-content:center}" +
     "#nx-account{display:none !important}" +
