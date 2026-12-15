@@ -73,6 +73,10 @@
     "#nx-app[data-nxview=\"dashboard\"] #topbar,#nx-app[data-nxview=\"account\"] #topbar{display:none !important}" +
     "#nxc{display:none !important}" +
     "#view-chat{padding-bottom:112px !important}" +
+    "#nx-app[data-nxview=\"dashboard\"] .close-app{display:flex !important;align-items:center;justify-content:center}" +
+    "#view-dashboard .chat-head button[data-back]{display:none !important}" +
+    "#chat-send{width:38px !important;height:38px !important;min-width:38px !important;max-width:38px !important;border-radius:50% !important;padding:0 !important;margin:0 !important;align-self:center !important;box-shadow:0 4px 10px rgba(199,154,63,.22) !important}" +
+    "#chat-send .ic,#chat-send svg{width:18px !important;height:18px !important}" +
     "#nx-app[data-nxview=\"chat\"] .tab[data-tab=\"home\"],#nx-app[data-nxview=\"tools\"] .tab[data-tab=\"home\"],#nx-app[data-nxview=\"dashboard\"] .tab[data-tab=\"dashboard\"],#nx-app[data-nxview=\"account\"] .tab[data-tab=\"dashboard\"]{color:#EFCF7E !important;opacity:1 !important}" +
     "body:not(.nx-app-open) .mhead > span.m-burger:first-child{display:none !important}" +
     "body.nx-app-open #nxc{top:24px !important;left:24px !important;right:auto !important}" +
@@ -833,7 +837,7 @@
       var a = app();
       if (!a) return;
       var v = a.getAttribute("data-nxview") || "";
-      if (v !== "chat" && v !== "library" && v !== "notifications" && v !== "home" && v !== "tools") return;
+      if (v !== "chat" && v !== "library" && v !== "notifications" && v !== "home" && v !== "tools" && v !== "dashboard" && v !== "account") return;
       var t = ev.target;
       while (t && t !== window) {
         if (t.classList && t.classList.contains("close-app")) {
@@ -1117,4 +1121,98 @@
   }, 900);
   setTimeout(addEntry, 1500);
   setTimeout(addEntry, 4000);
+})();
+
+/* ===== v61: one account screen with one credit card, back arrow, calmer send button, abort is not a network error ===== */
+(function () {
+  "use strict";
+
+  /* a user's own abort must not read as a connection failure */
+  if (!window.__nxAbortFix && window.fetch) {
+    window.__nxAbortFix = 1;
+    var prevFetch = window.fetch;
+    window.fetch = function () {
+      var p = prevFetch.apply(this, arguments);
+      if (!p || !p.catch) return p;
+      return p.catch(function (err) {
+        if (err && err.cause && err.cause.name === "AbortError") throw err.cause;
+        throw err;
+      });
+    };
+  }
+
+  function dash() { return document.getElementById("view-dashboard"); }
+  function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+
+  function balanceText() {
+    var pill = document.getElementById("nx-credits");
+    var t = pill ? (pill.textContent || "").replace(/\s+/g, " ").trim() : "";
+    if (t) return t.replace(/^\u0627\u0644\u0631\u0635\u064a\u062f:\s*/, "");
+    var u = window.NexaCloud && window.NexaCloud.user;
+    if (u && u.credits != null && !isNaN(Number(u.credits))) return String(Number(u.credits));
+    return "\u2014";
+  }
+
+  function infoCard() {
+    var c = el("div", "card");
+    c.id = "nxacc-info";
+    c.style.cssText = "margin:14px 12px 0;padding:14px;border:1px solid rgba(239,207,126,.25);border-radius:14px;background:#0b0b0b;font:14px Cairo,sans-serif;color:#eee";
+    c.innerHTML =
+      '<div style="opacity:.75;font-size:12px;margin-bottom:4px">\u0627\u0644\u0625\u064a\u0645\u064a\u0644</div>' +
+      '<div id="nxacc-email" style="font-weight:700;margin-bottom:10px;word-break:break-all">\u2014</div>' +
+      '<div style="opacity:.75;font-size:12px;margin-bottom:4px">\u062d\u0627\u0644\u0629 \u0627\u0644\u062d\u0633\u0627\u0628</div>' +
+      '<div id="nxacc-status" style="font-weight:700;margin-bottom:12px">\u2014</div>' +
+      '<button type="button" id="nxacc-out" style="width:100%;box-sizing:border-box;border:1px solid rgba(239,207,126,.45);background:transparent;color:#EFCF7E;border-radius:12px;padding:12px;font:700 13px Cairo,sans-serif;cursor:pointer">\u062e\u0631\u0648\u062c \u0645\u0646 \u0627\u0644\u062d\u0633\u0627\u0628</button>';
+    var b = c.querySelector("#nxacc-out");
+    if (b) b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (window.NexaCloud && window.NexaCloud.signOut) { try { window.NexaCloud.signOut(); } catch (x) {} }
+      setTimeout(paint, 400); setTimeout(paint, 1200);
+    });
+    return c;
+  }
+
+  function build() {
+    var v = dash();
+    if (!v) return false;
+    var head = v.querySelector(".chat-head");
+    var box = document.getElementById("nx-credits-section");
+    if (!head || !box) return false;
+    var info = document.getElementById("nxacc-info") || infoCard();
+    if (!info.parentNode) v.insertBefore(info, head.nextSibling);
+    if (box.previousSibling !== info) v.insertBefore(box, info.nextSibling);
+    if (!document.getElementById("nxacc-bal")) {
+      var row = el("div", null, "");
+      row.id = "nxacc-balrow";
+      row.style.cssText = "display:flex;align-items:center;gap:8px;margin:2px 0 12px";
+      row.innerHTML = '<span style="opacity:.75;font-size:13px">\u0627\u0644\u0631\u0635\u064a\u062f \u0627\u0644\u062d\u0627\u0644\u064a</span><b id="nxacc-bal" style="color:#EFCF7E;font-size:15px">\u2014</b>';
+      var t = box.querySelector("b");
+      if (t && t.nextSibling) box.insertBefore(row, t.nextSibling);
+      else box.insertBefore(row, box.firstChild);
+    }
+    return true;
+  }
+
+  function paint() {
+    var u = (window.NexaCloud && window.NexaCloud.user) || null;
+    var e = document.getElementById("nxacc-email");
+    var em = u ? (u.email || "\u063a\u064a\u0631 \u0645\u062a\u0627\u062d") : "\u0645\u0634 \u0645\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644";
+    if (e && e.textContent !== em) e.textContent = em;
+    var s = document.getElementById("nxacc-status");
+    var sv = u ? "\u0645\u062a\u0635\u0644" : "\u063a\u064a\u0631 \u0645\u062a\u0635\u0644";
+    if (s && s.textContent !== sv) s.textContent = sv;
+    var b = document.getElementById("nxacc-bal");
+    var bv = balanceText();
+    if (b && b.textContent !== bv) b.textContent = bv;
+  }
+
+  var n = 0;
+  var iv = setInterval(function () {
+    n++;
+    var ok = build();
+    paint();
+    if (ok && n > 40) clearInterval(iv);
+  }, 700);
+  setTimeout(function () { build(); paint(); }, 400);
+  document.addEventListener("click", function () { setTimeout(paint, 300); }, true);
 })();
