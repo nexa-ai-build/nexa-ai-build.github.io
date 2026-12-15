@@ -74,6 +74,7 @@
     "#nxc{display:none !important}" +
     "#view-chat{padding-bottom:112px !important}" +
     "#nx-app[data-nxview=\"dashboard\"] .close-app{display:flex !important;align-items:center;justify-content:center}" +
+    "#nx-account{display:none !important}" +
     "#view-dashboard .chat-head button[data-back]{display:none !important}" +
     "#chat-send{width:38px !important;height:38px !important;min-width:38px !important;max-width:38px !important;border-radius:50% !important;padding:0 !important;margin:0 !important;align-self:center !important;box-shadow:0 4px 10px rgba(199,154,63,.22) !important}" +
     "#chat-send .ic,#chat-send svg{width:18px !important;height:18px !important}" +
@@ -562,10 +563,14 @@
     clearViews();
     a.hidden = false;
     a.removeAttribute("hidden");
-    a.setAttribute("data-nxview", "account");
+    a.setAttribute("data-nxview", "dashboard");
     markAppOpen();
-    var v = document.getElementById("nx-account");
-    if (v) { v.style.removeProperty("display"); v.removeAttribute("hidden"); }
+    try { if (window.NXNav) window.NXNav("dashboard"); } catch (e) {}
+    a.setAttribute("data-nxview", "dashboard");
+    var v = document.getElementById("view-dashboard");
+    if (v) { v.style.removeProperty("display"); v.classList.add("is-active"); }
+    var lv = document.getElementById("nx-account");
+    if (lv) lv.style.display = "none";
     var tabs = document.querySelectorAll(".tab");
     for (var i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute("data-tab") === "dashboard";
@@ -1204,6 +1209,8 @@
     var b = document.getElementById("nxacc-bal");
     var bv = balanceText();
     if (b && b.textContent !== bv) b.textContent = bv;
+    var sub = document.querySelector("#view-dashboard .chat-title span");
+    if (sub && (sub.textContent || "").indexOf("\u0627\u0644\u0637\u0628\u0642\u0627\u062a") >= 0) sub.textContent = "\u0628\u064a\u0627\u0646\u0627\u062a\u0643 \u0648\u0631\u0635\u064a\u062f\u0643 \u0648\u0625\u062f\u0627\u0631\u0629 \u062d\u0633\u0627\u0628\u0643";
   }
 
   var n = 0;
