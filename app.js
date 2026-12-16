@@ -514,25 +514,28 @@
   /* ---- executors ---- */
   function execImage(args) {
     var prompt = String((args && (args.prompt || args.text)) || "").trim();
-    if (!prompt) return Promise.resolve({ ok: false, modelResult: { ok: false, error: "مفيش وصف للصورة" } });
-    var i = 0;
-    function tryNext() {
-      if (i >= IMG_MODELS.length) return Promise.resolve({ ok: false, modelResult: { ok: false, error: "quota" } });
-      var m = IMG_MODELS[i++];
-      return post({ method: "generateContent", model: m, contents: [{ role: "user", parts: [{ text: prompt + (args && args.style ? " — " + args.style : "") }] }] })
-        .then(function (r) { return r.text(); })
-        .then(function (t) {
-          var d = null; try { d = JSON.parse(t); } catch (e) {}
-          var parts = ((d && d.candidates && d.candidates[0] || {}).content || {}).parts || [];
-          var img = null;
-          parts.forEach(function (p) { var x = p.inlineData || p.inline_data; if (x && x.data) img = x; });
-          if (img) return { ok: true, data: img.data, mime: img.mimeType || img.mime_type || "image/png", modelResult: { ok: true, image: "generated" } };
-          var err = (d && (d.error || d.status)) || "";
-          if (/quota/i.test(String(err) + t)) return tryNext();
-          return tryNext();
-        });
-    }
-    return tryNext();
+    if (!prompt) return Promise.resolve({ ok: false, modelResult: { ok: false, error: "empty", message: "مفيش وصف للصورة." } });
+    /* الصورة بتتولد على السيرفر بمزوّد مجاني — مفيش أي مفتاح هنا في المتصفح */
+    return post({ method: "generateContent", model: IMG_MODELS[0], contents: [{ role: "user", parts: [{ text: prompt + (args && args.style ? " — " + args.style : "") }] }] })
+      .then(function (r) {
+        return r.text().then(function (t) { return { status: r.status, text: t }; });
+      })
+      .then(function (res) {
+        var d = null; try { d = JSON.parse(res.text); } catch (e) {}
+        var parts = ((d && d.candidates && d.candidates[0] || {}).content || {}).parts || [];
+        var img = null;
+        parts.forEach(function (p) { var x = p.inlineData || p.inline_data; if (x && x.data) img = x; });
+        if (img) return { ok: true, data: img.data, mime: img.mimeType || img.mime_type || "image/jpeg", modelResult: { ok: true, image: "generated" } };
+        var code = String((d && d.error) || "");
+        var msg = String((d && d.message) || "");
+        if (code === "quota" || res.status === 429) {
+          return { ok: false, modelResult: { ok: false, error: "quota", message: msg || "الرسم شغال، بس الخطة المجانية بتسمح بصورة كل ٤٥ ثانية. استنى شوية وجرب تاني." } };
+        }
+        return { ok: false, modelResult: { ok: false, error: "failed", message: msg || "مقدرتش أولّد الصورة دلوقتي. جرّب تاني." } };
+      })
+      .catch(function () {
+        return { ok: false, modelResult: { ok: false, error: "failed", message: "مقدرتش أوصل للسيرفر. جرّب تاني." } };
+      });
   }
   function execCode(args) {
     var lang = String((args && args.language) || "python");
@@ -569,8 +572,15 @@
         setTimeout(function () { if (p) p.remove(); }, 1500);
         botBubble(md(res.text));
       } else {
-        pillText(p, res.ok ? "خلصت" : (res.modelResult && res.modelResult.error === "quota" ? "الأداة مش متاحة دلوقتي" : "الأداة وقعت"), true);
-        setTimeout(function () { if (p) p.remove(); }, 1800);
+        var why = String((res.modelResult && res.modelResult.message) || "");
+        if (name === "generate_image" && why) {
+          pillText(p, res.modelResult && res.modelResult.error === "quota" ? "الرسم مستني دوره" : "الرسم وقع", true);
+          setTimeout(function () { if (p) p.remove(); }, 1800);
+          botBubble(md(why));
+        } else {
+          pillText(p, res.ok ? "خلصت" : (res.modelResult && res.modelResult.error === "quota" ? "الأداة مش متاحة دلوقتي" : "الأداة وقعت"), true);
+          setTimeout(function () { if (p) p.remove(); }, 1800);
+        }
       }
       if (depth >= 3) return "";
       var contents = (body.contents || []).concat([
@@ -1421,26 +1431,28 @@
   function toast(t) { var el = document.getElementById("toast"); if (!el) return; el.textContent = t; el.classList.add("show"); clearTimeout(el.__nxT); el.__nxT = setTimeout(function () { el.classList.remove("show"); }, 3200); }
 
   /* ---------- images via pollinations (free, no key) ---------- */
-  function toEnglish(prompt) {
-    if (!/[\u0600-\u06FF]/.test(prompt)) return Promise.resolve(prompt);
-    var q = encodeURIComponent("Translate this image prompt to English. Output only the English prompt, no quotes, no extra words: " + prompt);
-    return fetch("https://text.pollinations.ai/" + q).then(function (r) { return r.ok ? r.text() : ""; })
-      .then(function (t) { var e = String(t || "").trim().replace(/^["']|["']$/g, "").slice(0, 300); return e || prompt; })
-      .catch(function () { return prompt; });
-  }
-
-  function genImage(prompt, attempt) {
-    attempt = attempt || 1;
-    var url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=768&height=768&nologo=true";
-    return fetch(url).then(function (r) {
-      if (!r.ok) throw new Error("image_" + r.status);
-      return r.blob();
-    }).then(function (b) {
-      if (b.size < 1000) throw new Error("image_small");
-      return URL.createObjectURL(b);
-    }).catch(function (e) {
-      if (attempt >= 4) throw e;
-      return new Promise(function (res) { setTimeout(res, 1600); }).then(function () { return genImage(prompt, attempt + 1); });
+  /* الصورة بتتولد على السيرفر (مزوّد مجاني) — المتصفح مابيشوفش أي مفتاح */
+  function genImage(prompt) {
+    var nc = window.NexaCloud || {};
+    var tok = nc.session && nc.session.access_token;
+    var base = (nc.config && nc.config.url) || "";
+    var key = (nc.config && nc.config.key) || "";
+    if (!tok || !base) return Promise.reject(new Error("سجّل الدخول الأول عشان تولّد صور."));
+    return fetch(base.replace(/\/$/, "") + "/functions/v1/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + tok },
+      body: JSON.stringify({ method: "generateContent", model: "gemini-2.5-flash-image", contents: [{ role: "user", parts: [{ text: prompt }] }] })
+    }).then(function (r) {
+      return r.text().then(function (t) { return { status: r.status, text: t }; });
+    }).then(function (res) {
+      var d = null; try { d = JSON.parse(res.text); } catch (e) {}
+      var parts = ((d && d.candidates && d.candidates[0] || {}).content || {}).parts || [];
+      var img = null;
+      parts.forEach(function (p) { var x = p.inlineData || p.inline_data; if (x && x.data) img = x; });
+      if (img) return "data:" + (img.mimeType || img.mime_type || "image/jpeg") + ";base64," + img.data;
+      var msg = String((d && d.message) || "");
+      if (res.status === 429 || (d && d.error) === "quota") throw new Error(msg || "الخطة المجانية بتسمح بصورة كل ٤٥ ثانية. استنى وجرب تاني.");
+      throw new Error(msg || "تعذر إنشاء الصورة. جرّب تاني.");
     });
   }
 
@@ -1454,7 +1466,7 @@
     ev.stopImmediatePropagation();
     var out = document.getElementById("studio-out");
     if (out) out.innerHTML = '<div class="card"><b>جاري إنشاء الصورة…</b><p>الصور بتاخد من 10 لـ30 ثانية.</p></div>';
-    toEnglish(prompt).then(function (en) { return genImage(en); }).then(function (src) {
+    genImage(prompt).then(function (src) {
       if (!out) return;
       out.innerHTML = "";
       var card = document.createElement("div");
