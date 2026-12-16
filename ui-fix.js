@@ -2274,6 +2274,7 @@
     '#nx-app.nx-chatmode[data-nxview="chat"] #views{padding-bottom:0 !important}',
     '@media (max-width:820px){#nx-app nav.mnav{position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;z-index:60 !important}}',
     '@media (min-width:821px){#nx-app nav.mnav{position:fixed !important;left:calc(50% - 215px) !important;right:auto !important;width:430px !important;transform:none !important;bottom:0 !important;z-index:60 !important}}',
+    '@media (min-width:821px){#nx-app nav.mnav{background:linear-gradient(rgba(7,7,7,.98),#030303) !important;border-top:1px solid rgba(234,168,83,.35) !important;height:64px !important;box-shadow:0 -10px 24px rgba(0,0,0,.55) !important}}',
     '#nx-app{scrollbar-width:thin !important;scrollbar-color:#2b2620 transparent !important}',
     '#nx-app::-webkit-scrollbar{width:6px !important;height:6px !important}',
     '#nx-app::-webkit-scrollbar-track{background:transparent !important}',
